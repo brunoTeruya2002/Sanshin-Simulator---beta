@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>三線 Studio — simulador de sanshin</title>
+<meta name="claude:search" content="Estúdio de música para celular e computador no estilo GarageBand, com um sanshin (instrumento de três cordas de Okinawa) tocável: toque nas posições do braço, grave em três faixas, use metrônomo, ritmo de fundo e lições com a notação 工工四 (kunkunshi). Visual escuro, índigo e vermelhão. Também conhecido como simulador de sanshin, shamisen de Okinawa, sanxian.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#0e1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="三線 Studio">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1120; --panel:#171b30; --panel2:#1f2440; --line:#2c3356; --ink:#eef0fa; --muted:#99a2c6;
+  --red:#ff5b4d; --gold:#f2c14e; --teal:#74d8c4; --coral:#ef8f5a;
+  --s0:#ef8f5a; --s1:#f2c14e; --s2:#74d8c4;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif}
+body{padding:0 0 calc(24px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.jp{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(14,17,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.brand{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.brand h1{margin:0;font:700 22px "Noto Serif JP",serif;letter-spacing:.04em}
+.brand h1 span{color:var(--red)}
+.brand small{color:var(--muted);font-size:12px}
+.tp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;padding:0}
+.ib svg{width:20px;height:20px;fill:currentColor}
+.ib:active{transform:scale(.95)}
+.ib.on{background:var(--gold);color:#201a05;border-color:var(--gold)}
+#bPlay.on{background:#3ecf8e;border-color:#3ecf8e;color:#06241a}
+#bRec{color:var(--red)}
+#bRec.on{background:var(--red);border-color:var(--red);color:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.65}}
+.lcd{margin-left:auto;display:flex;gap:8px;align-items:center;background:#090b17;border:1px solid var(--line);border-radius:12px;padding:4px 10px;min-height:42px}
+.lcd output{font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--teal);min-width:62px;text-align:center}
+.bpmb{display:flex;align-items:center;gap:2px}
+.bpmb button{width:26px;height:30px;border:0;background:transparent;font-size:18px;color:var(--muted)}
+.bpmb input{width:48px;background:transparent;border:0;text-align:center;font:700 18px ui-monospace,Menlo,monospace;color:var(--gold);padding:0}
+.bpmb input::-webkit-inner-spin-button{display:none}
+.lcd small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.tg{height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;font-size:12px;display:flex;align-items:center;gap:6px}
+.tg.on{background:var(--gold);color:#201a05;border-color:var(--gold)}
+main{max-width:920px;margin:0 auto;padding:10px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:12px}
+section.card>h2{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transform:none}
+.sub{color:var(--muted);font-size:12px}
+</style>
+<header class="top">
+  <div class="brand"><h1><span>三線</span> Studio</h1><small class="jp">さんしん · estúdio de sanshin</small></div>
+  <div class="tp">
+    <button class="ib" id="bRew" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button class="ib" id="bPlay" aria-label="Tocar / pausar"><svg viewBox="0 0 24 24" id="icPlay"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button class="ib" id="bRec" aria-label="Gravar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button>
+    <button class="tg" id="tMetro" aria-pressed="true">Metrônomo</button>
+    <button class="tg" id="tLoop" aria-pressed="true">Ciclo ↻</button>
+    <div class="lcd">
+      <div class="bpmb"><button id="bpmDn" aria-label="Diminuir BPM">−</button><input id="bpm" type="number" min="40" max="220" value="90" inputmode="numeric"><button id="bpmUp" aria-label="Aumentar BPM">+</button></div>
+      <small>BPM</small>
+      <output id="pos">1 · 1</output>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<style>
+#audioBanner{background:#3a2a10;border:1px solid var(--gold);color:#ffe9b8;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+#audioBanner[hidden]{display:none}
+</style>
+<div id="audioBanner" role="status"><b>🔊 Toque em qualquer lugar para ativar o som.</b><br>Se continuar mudo no iPhone, desligue o modo silencioso (chave lateral) e aumente o volume. Em outros celulares, confira o volume de mídia.</div>
+
+<style>
+.inst-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.inst-top select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%;flex:1 1 220px}
+.neck{--lc:46px;--pk:0px;--nc:10;display:flex;flex-direction:column;position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#2b1a12,#1c110b 55%,#2b1a12);border:1px solid #4a2f20;touch-action:none;user-select:none;-webkit-user-select:none}
+.srow{position:relative;display:grid;grid-template-columns:var(--lc) repeat(var(--nc),1fr) var(--pk);height:var(--rh,68px);flex:none;border-bottom:1px solid rgba(255,255,255,.05)}
+.srow:last-child{border-bottom:0}
+.srow::after{content:"";position:absolute;left:var(--lc);right:var(--pk);top:50%;transform:translateY(-50%);height:var(--lw);background:linear-gradient(180deg,rgba(255,255,255,.55),var(--sc) 40%,rgba(0,0,0,.35));box-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;border-radius:2px;transform-origin:center}
+.srow.s0{--lw:5px;--sc:var(--s0)} .srow.s1{--lw:3.5px;--sc:var(--s1)} .srow.s2{--lw:2px;--sc:var(--s2)}
+.srow.vib::after{animation:vib .5s ease-out}
+@keyframes vib{0%{transform:translateY(-50%) scaleY(5)}15%{transform:translateY(-50%) scaleY(-4)}30%{transform:translateY(-50%) scaleY(3)}45%{transform:translateY(-50%) scaleY(-2)}65%{transform:translateY(-50%) scaleY(1.3)}100%{transform:translateY(-50%) scaleY(1)}}
+.slabel{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(90deg,#0d0807,#1b100b);border-right:5px solid #e9dfc8;color:var(--sc)}
+.slabel b{font:700 15px/1.1 "Noto Sans JP",sans-serif}
+.slabel small{font-size:9px;color:var(--muted);margin-top:2px}
+.slabel em{font:700 10px/1 ui-monospace,Menlo,monospace;font-style:normal;color:var(--ink);margin-top:3px;opacity:.85}
+.tom{display:flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:2px}
+.tom button{width:38px;height:36px;border:0;border-radius:8px;background:#12162b;font-size:18px;padding:0}
+.tom button:active{background:var(--gold);color:#201a05}
+.tom output{min-width:74px;text-align:center;font-size:12px;line-height:1.15;color:var(--muted)}
+.tom output b{display:block;font:700 17px ui-monospace,Menlo,monospace;color:var(--gold)}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid rgba(255,255,255,.06);z-index:1;cursor:pointer}
+.cell b{font:700 16px/1 "Noto Sans JP",sans-serif;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.cell b.two{font-size:11px;white-space:nowrap;letter-spacing:-.5px}
+.cell b.ghost{color:rgba(255,255,255,.22);font-weight:400}
+.cell i{font-style:normal;font-size:9px;color:var(--muted);margin-top:3px;pointer-events:none}
+.cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 72%);opacity:0;pointer-events:none;z-index:0}
+.cell b,.cell i{position:relative;z-index:1}
+.cell.on::before{opacity:1}
+.cell.flash::before{animation:fl .4s ease-out}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.cell.target{outline:2px solid var(--gold);outline-offset:-3px;animation:tg 1s infinite;border-radius:8px}
+@keyframes tg{50%{background:rgba(242,193,78,.28)}}
+.kbk{position:absolute;top:2px;right:3px;font:9px ui-monospace,monospace;color:rgba(255,255,255,.35);display:none;pointer-events:none}
+.showkb .kbk{display:block}
+.hint{margin:8px 2px 0;color:var(--muted);font-size:12px}
+/* palheta */
+.neck.pick{--pk:56px;--nc:9}
+.neck.pick .cell[data-p="0"]{display:none}
+.pickbtn.target{outline:3px solid var(--gold);outline-offset:-4px;animation:tg 1s infinite}
+.pickbtn{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(135deg,#f6dc94,#c28a2b);color:#2a1706;border-left:2px solid #1b100b;z-index:2;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.neck.pick .pickbtn{display:flex}
+.pickbtn b{font:700 22px/1 "Noto Sans JP",sans-serif;pointer-events:none}
+.pickbtn i{font:700 14px/1 "Noto Sans JP",sans-serif;font-style:normal;opacity:.75;pointer-events:none;margin-top:2px}
+.pickbtn small{font-size:9px;opacity:.7;pointer-events:none}
+.pickbtn.on{filter:brightness(1.3);transform:scale(.96)}
+/* uma nota pressionada na corda: o 撥 dessa corda acende em verde */
+.pickbtn.armed{background:linear-gradient(135deg,#9ff0b8,#2fb36a);color:#062414;box-shadow:inset 0 0 0 2px #c9ffd9,0 0 18px rgba(62,207,142,.55)}
+.pickbtn.armed i{opacity:1}
+/* só kanji: some as colunas sem nenhum caractere e apaga as posições sem caractere naquela corda */
+.neck.kanji .cell.nok>*{visibility:hidden}
+.neck.mx .pickbtn{border-left:0;border-right:2px solid #1b100b}
+#instCard.fs .neck.pick{--pk:96px}
+#instCard.fs .pickbtn b{font-size:clamp(26px,6vmin,44px)}
+#instCard.fs .pickbtn i{font-size:clamp(15px,3.4vmin,24px)}
+#instCard.fs .pickbtn small{font-size:12px}
+/* espelhar / inverter */
+.neck.mx .srow{direction:rtl}
+.neck.mx .srow>*{direction:ltr}
+.neck.mx .slabel{border-right:0;border-left:5px solid #e9dfc8}
+.neck.mx .srow::after{left:var(--pk);right:var(--lc)}
+.neck.mx .cell{border-left:0;border-right:1px solid rgba(255,255,255,.06)}
+.neck.mx .kbk{right:auto;left:3px}
+.neck.my{flex-direction:column-reverse}
+.vbtn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap}
+.vbtn.on{background:var(--gold);color:#201a05;border-color:var(--gold)}
+.fsbar{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fsbar .vbtn{height:40px}
+.fsbar .sp{flex:1}
+.fsbar output{font:700 18px ui-monospace,Menlo,monospace;color:var(--teal);min-width:56px;text-align:center}
+.fsbar .vbtn.rec.on{background:var(--red);border-color:var(--red);color:#fff}
+.fsbar .vbtn.play.on{background:#3ecf8e;border-color:#3ecf8e;color:#06241a}
+/* tela cheia */
+#instCard.fs{position:fixed;z-index:100;top:0;left:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;border:0;background:var(--bg);display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+#instCard.fs.rot{width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
+#instCard.fs>h2,#instCard.fs .inst-top,#instCard.fs .hint{display:none}
+/* fundo da tela cheia: ilustração do castelo de Shuri (首里城) */
+.castle{display:none}
+#instCard.fs #fsPos{background:rgba(14,17,32,.85);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#instCard.fs .castle{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#instCard.fs>*:not(.castle){position:relative;z-index:1}
+#instCard.fs .neck{background:linear-gradient(180deg,rgba(43,26,18,.74),rgba(28,17,11,.64) 55%,rgba(43,26,18,.74));border-color:rgba(74,47,32,.7)}
+#instCard.fs .slabel{background:linear-gradient(90deg,rgba(13,8,7,.8),rgba(27,16,11,.7))}
+#instCard.fs .fsbar{display:flex;margin:0 0 6px}
+#instCard.fs .neck{--lc:68px;flex:1;min-height:0;border-radius:14px}
+#instCard.fs .neck.gapset{flex:none;margin:auto 0 0}
+/* tela cheia: as palhetas ficam num painel próprio, sempre da altura toda, qualquer que seja o espaço entre as cordas */
+.pickpanel{display:none}
+#instCard.fs .neckwrap{flex:1;min-height:0;display:flex;align-items:stretch;gap:6px}
+#instCard.fs .neckwrap .neck{flex:1;min-width:0;--pk:0px}
+#instCard.fs .neckwrap .neck.pick,#instCard.fs .neckwrap .neck.big,#instCard.fs .neckwrap .neck.pick.big{--pk:0px}
+#instCard.fs .neckwrap .neck .pickbtn{display:none}
+#instCard.fs .neckwrap .neck.gapset{align-self:flex-end}
+#instCard.fs .pickpanel{display:flex;flex-direction:column;width:var(--pp,124px);flex:none;border-radius:14px;overflow:hidden;border:1px solid #4a2f20}
+#instCard.fs.pmx .neckwrap{flex-direction:row-reverse}
+#instCard.fs.pmy .pickpanel{flex-direction:column-reverse}
+.pickpanel .pickbtn{display:flex;flex:1;min-height:0;border-left:0;border-top:2px solid #1b100b}
+#instCard.fs .pickpanel .pickbtn b{font-size:clamp(34px,9vmin,58px)}
+#instCard.fs .pickpanel .pickbtn i{font-size:clamp(18px,4.6vmin,30px)}
+#instCard.fs .pickpanel .pickbtn small{font-size:13px;display:block}
+#instCard.fs .pickpanel.big{--pp:156px}
+.slabel,.pickbtn{overflow:hidden}
+.neck.compact .slabel small,.neck.compact .pickbtn small{display:none}
+.neck.compact .slabel em{margin-top:1px}
+#instCard.fs .neck.compact .slabel b{font-size:17px}
+#instCard.fs .neck.compact .pickbtn b{font-size:22px}
+#instCard.fs .neck.compact .pickbtn i{font-size:14px}
+.neck.tiny .slabel em,.neck.tiny .pickbtn i{display:none}
+#instCard.fs .srow{flex:1;height:auto}
+#instCard.fs .slabel b{font-size:20px}
+#instCard.fs .slabel small{font-size:11px}
+#instCard.fs .slabel em{font-size:13px}
+.fsbar .tom{height:40px}
+.fsbar .tom button{height:34px;width:34px}
+.fsbar .tom output{min-width:56px;font:12px/1.15 system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+.fsbar .tom output b{font-size:15px}
+#instCard.fs .cell b{font-size:clamp(20px,5.2vmin,40px)}
+#instCard.fs .cell b.two{font-size:clamp(15px,3.8vmin,28px)}
+#instCard.fs .cell i{font-size:clamp(10px,2.2vmin,14px)}
+#instCard.fs .kbk{font-size:11px}
+#instCard.fs .srow{--lw:7px}
+#instCard.fs .srow.s0{--lw:8px}
+#instCard.fs .srow.s1{--lw:5.5px}
+#instCard.fs .srow.s2{--lw:3.5px}
+/* layout girado: mesmo espaçamento nas duas orientações */
+#instCard.fs.rot{padding:8px}
+/* botões grandes: mostra só as posições até 八 */
+.neck.big{--nc:7;--pk:84px}
+.neck.big .cell[data-p="8"],.neck.big .cell[data-p="9"]{display:none}
+.neck.big .srow{height:calc(var(--rh,68px) * 1.5)}
+.neck.big .cell b{font-size:26px}
+.neck.big .cell b.two{font-size:17px}
+.neck.big .cell i{font-size:12px}
+.neck.big .pickbtn b{font-size:34px}
+.neck.big .pickbtn i{font-size:20px}
+#instCard.fs .neck.big{--pk:140px}
+#instCard.fs .neck.big .cell b{font-size:clamp(28px,8vmin,56px)}
+#instCard.fs .neck.big .cell b.two{font-size:clamp(18px,5vmin,36px)}
+#instCard.fs .neck.big .cell i{font-size:clamp(11px,2.8vmin,18px)}
+#instCard.fs .neck.big .pickbtn b{font-size:clamp(34px,9vmin,60px)}
+#instCard.fs .neck.big .pickbtn i{font-size:clamp(18px,4.5vmin,30px)}
+#instCard.fs .neck.big .pickbtn small{font-size:14px}
+</style>
+<section class="card" id="instCard">
+  <h2><span class="jp">三線</span> Sanshin</h2>
+  <div class="inst-top">
+    <select id="sTuning" aria-label="Afinação"></select>
+    <div class="tom" role="group" aria-label="Tom do sanshin"><button id="tomDn" aria-label="Mais grave (meio tom abaixo)">−</button><output id="tomOut"></output><button id="tomUp" aria-label="Mais agudo (meio tom acima)">+</button></div>
+    <div class="tom" role="group" aria-label="Espaço entre as cordas"><button id="gapDn" aria-label="Cordas mais juntas">−</button><output id="gapOut"></output><button id="gapUp" aria-label="Cordas mais afastadas">+</button></div>
+    <button class="vbtn" id="bFix" title="Se o dedo esbarrar em outra corda, o 撥 toca a mesma coluna na corda tocada">🎯 Correção</button>
+    <button class="vbtn" id="bKanji" title="Só as notas com caractere 工工四 tocam; o toque nas outras posições vai para a nota mais próxima">漢 Só kanji</button>
+    <button class="vbtn" id="bBig" title="Aumenta os botões e mostra as posições só até 八">⤢ Botões grandes</button>
+    <button class="vbtn" id="bFs">⛶ Tela cheia</button>
+    <button class="vbtn" id="bMx" title="Inverte esquerda e direita (visão de canhoto)">↔ Espelhar</button>
+    <button class="vbtn" id="bMy" title="Inverte a ordem das cordas">↕ Inverter cordas</button>
+  </div>
+  <svg class="castle" aria-hidden="true" viewBox="0 0 1320 850" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb0de"/><stop offset="1" stop-color="#d6e7f5"/></linearGradient>
+<linearGradient id="cfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1120" stop-opacity=".10"/><stop offset="1" stop-color="#0e1120" stop-opacity=".45"/></linearGradient>
+</defs>
+<!-- céu e nuvens -->
+<rect width="1320" height="850" fill="url(#csky)"/>
+<g fill="#ffffff" opacity=".9">
+<path d="M640 300 Q650 230 730 240 Q760 200 830 220 Q880 190 940 225 Q990 190 1060 215 Q1110 120 1200 135 Q1300 140 1300 230 Q1330 300 1240 330 Q1180 370 1080 350 L700 345 Q630 340 640 300Z"/>
+<path d="M575 30 Q585 0 650 4 Q700 -6 730 20 Q740 50 690 52 L600 50 Q570 48 575 30Z"/>
+</g>
+<!-- chão do pátio -->
+<rect y="695" width="1320" height="155" fill="#8a8e94"/>
+<rect y="695" width="1320" height="6" fill="#a7aab0"/>
+<g fill="#c9cbcf" opacity=".6"><rect x="110" y="732" width="70" height="4"/><rect x="200" y="732" width="70" height="4"/><rect x="880" y="732" width="70" height="4"/><rect x="970" y="732" width="70" height="4"/></g>
+<!-- alas laterais -->
+<path d="M0 490 H245 V545 H0Z M1062 500 H1320 V545 H1062Z" fill="#c98b7d"/>
+<path d="M0 490 H245 V497 H0Z M1062 500 H1320 V507 H1062Z" fill="#eadbd6"/>
+<path d="M0 545 H245 V668 H0Z M1062 545 H1320 V668 H1062Z" fill="#8e2b23"/>
+<!-- corpo do térreo -->
+<rect x="235" y="440" width="830" height="190" fill="#8e2b23"/>
+<g fill="#7a231c"><rect x="250" y="478" width="180" height="40"/><rect x="870" y="478" width="180" height="40"/><rect x="250" y="530" width="230" height="80"/><rect x="820" y="530" width="230" height="80"/></g>
+<!-- entrada central -->
+<rect x="500" y="462" width="300" height="10" fill="#c0392b"/>
+<rect x="503" y="470" width="18" height="145" fill="#c0392b"/><rect x="779" y="470" width="18" height="145" fill="#c0392b"/>
+<rect x="585" y="490" width="12" height="125" fill="#d4a63a"/><rect x="703" y="490" width="12" height="125" fill="#d4a63a"/>
+<rect x="600" y="520" width="100" height="95" fill="#6e1a14"/>
+<rect x="530" y="512" width="50" height="28" fill="#e8d9b0"/><rect x="720" y="512" width="50" height="28" fill="#e8d9b0"/>
+<path d="M540 528 q15 -14 30 0 M730 528 q15 -14 30 0" stroke="#c9952f" stroke-width="5" fill="none"/>
+<!-- faixa do andar de cima -->
+<rect x="318" y="338" width="668" height="58" fill="#8e2b23"/>
+<g fill="#7a231c"><rect x="330" y="350" width="140" height="34"/><rect x="834" y="350" width="140" height="34"/></g>
+<!-- telhado inferior -->
+<path d="M165 405 Q230 405 300 392 L1005 392 Q1075 405 1138 405 Q1120 425 1080 440 L222 440 Q182 425 165 405Z" fill="#c98b7d"/>
+<path d="M165 405 Q230 405 300 392 L1005 392 Q1075 405 1138 405 Q1132 412 1120 416 Q1062 407 1000 400 L305 400 Q240 407 182 416 Q170 412 165 405Z" fill="#eadbd6"/>
+<rect x="222" y="440" width="858" height="8" fill="#6e1a14"/>
+<!-- telhado superior -->
+<path d="M245 318 Q300 325 400 282 L905 282 Q1005 325 1058 318 Q1045 338 1005 348 L298 348 Q258 338 245 318Z" fill="#c98b7d"/>
+<path d="M245 318 Q300 325 400 282 L905 282 Q1005 325 1058 318 Q1052 326 1040 330 Q990 330 900 292 L405 292 Q315 330 262 330 Q250 326 245 318Z" fill="#eadbd6"/>
+<rect x="396" y="270" width="512" height="14" fill="#eadbd6"/>
+<rect x="298" y="348" width="708" height="7" fill="#6e1a14"/>
+<!-- ornamentos de dragão nas pontas da cumeeira -->
+<path d="M392 272 q-4 -26 22 -26 q22 0 34 14 q-14 -4 -20 4 q12 2 14 8Z M912 272 q4 -26 -22 -26 q-22 0 -34 14 q14 -4 20 4 q-12 2 -14 8Z" fill="#b59a4a"/>
+<!-- 唐破風: arco central com painel decorativo -->
+<path d="M455 452 C500 452 540 420 575 392 C610 366 635 356 655 350 C675 356 700 366 735 392 C770 420 810 452 855 452 L855 462 L455 462Z" fill="#c98b7d"/>
+<path d="M455 452 C500 452 540 420 575 392 C610 366 635 356 655 350 C675 356 700 366 735 392 C770 420 810 452 855 452 L845 458 C800 456 764 428 730 402 C698 378 676 368 655 362 C634 368 612 378 580 402 C546 428 510 456 465 458Z" fill="#eadbd6"/>
+<path d="M500 462 C540 450 575 420 610 400 C630 390 645 385 655 383 C665 385 680 390 700 400 C735 420 770 450 810 462Z" fill="#a8302a"/>
+<path d="M540 458 C575 444 605 420 630 408 L655 402 L680 408 C705 420 735 444 770 458Z" fill="#243a6b"/>
+<circle cx="655" cy="432" r="11" fill="#d4a63a"/>
+<path d="M655 352 q-12 -16 0 -26 q12 10 0 26Z" fill="#b59a4a"/>
+<!-- base de pedra, balaustrada e escadaria -->
+<rect x="115" y="632" width="1075" height="63" fill="#d9d5cd"/>
+<rect x="115" y="632" width="1075" height="5" fill="#bdb8ae"/>
+<rect x="120" y="608" width="400" height="6" fill="#a9a59d"/><rect x="800" y="608" width="385" height="6" fill="#a9a59d"/>
+<g fill="#a9a59d"><rect x="150" y="608" width="7" height="26"/><rect x="230" y="608" width="7" height="26"/><rect x="310" y="608" width="7" height="26"/><rect x="390" y="608" width="7" height="26"/><rect x="470" y="608" width="7" height="26"/><rect x="840" y="608" width="7" height="26"/><rect x="920" y="608" width="7" height="26"/><rect x="1000" y="608" width="7" height="26"/><rect x="1080" y="608" width="7" height="26"/><rect x="1160" y="608" width="7" height="26"/></g>
+<rect x="515" y="615" width="285" height="82" fill="#cfcac1"/>
+<g fill="#b5b0a7"><rect x="515" y="632" width="285" height="4"/><rect x="515" y="648" width="285" height="4"/><rect x="515" y="664" width="285" height="4"/><rect x="515" y="680" width="285" height="4"/></g>
+<!-- pilares de pedra com dragão -->
+<path d="M470 697 V660 H512 V697Z M808 697 V660 H850 V697Z" fill="#c7c3bb"/>
+<path d="M482 660 V575 q0 -22 13 -26 q13 4 13 26 V660Z M812 660 V575 q0 -22 13 -26 q13 4 13 26 V660Z" fill="#b9b5ad"/>
+<rect width="1320" height="850" fill="url(#cfade)"/>
+</svg>
+
+  <div class="fsbar" id="fsBar">
+    <button class="vbtn" id="fsX">✕ Sair</button>
+    <button class="vbtn" id="fsMx">↔ Espelhar</button>
+    <button class="vbtn" id="fsMy">↕ Inverter</button>
+    <button class="vbtn" id="fsRot">↻ Girar tela</button>
+    <div class="tom" role="group" aria-label="Tom do sanshin"><button id="fsTomDn" aria-label="Mais grave (meio tom abaixo)">−</button><output id="fsTomOut"></output><button id="fsTomUp" aria-label="Mais agudo (meio tom acima)">+</button></div>
+    <div class="tom" role="group" aria-label="Espaço entre as cordas"><button id="fsGapDn" aria-label="Cordas mais juntas">−</button><output id="fsGapOut"></output><button id="fsGapUp" aria-label="Cordas mais afastadas">+</button></div>
+    <button class="vbtn" id="fsFix">🎯 Correção</button>
+    <button class="vbtn" id="fsKanji">漢 Só kanji</button>
+    <button class="vbtn" id="fsBig" title="Botões grandes: posições só até 八">⤢ Grandes</button>
+    <span class="sp"></span>
+    <output id="fsPos">1 · 1</output>
+    <button class="vbtn play" id="fsPlay">▶</button>
+    <button class="vbtn rec" id="fsRec">● Gravar</button>
+  </div>
+  <div class="neckwrap" id="neckWrap"><div class="neck" id="neck" role="group" aria-label="Braço do sanshin"></div><div class="pickpanel" id="pickPanel" role="group" aria-label="撥 ばち · palhetas"></div></div>
+  <p class="hint">Segure uma posição com um dedo e toque em <b>撥</b> (ばち · palheta) com outro dedo para soar aquela nota. Sozinho, o 撥 soa a corda solta. Deslize por vários 撥 para fazer uma palhetada. No computador: <b>Q–P</b>, <b>A–Ç</b> e <b>Z–;</b> seguram as posições e as teclas <b>1</b>, <b>2</b> e <b>3</b> palham as cordas. <a href="#" id="kbToggle" style="color:var(--gold)">mostrar teclas</a></p>
+</section>
+
+<style>
+.trk{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:stretch;margin-bottom:6px}
+.th{background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.trk.sel .th{border-color:var(--red)}
+.th .nm{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.trk.sel .dot{box-shadow:0 0 0 3px rgba(255,91,77,.35)}
+.th .ctl{display:flex;align-items:center;gap:6px}
+.mbtn{width:26px;height:24px;border-radius:6px;border:1px solid var(--line);background:#12162b;font-size:11px;font-weight:700;padding:0}
+.mbtn.on{background:#e0554a;border-color:#e0554a}
+.th input[type=range]{width:100%;min-width:0;height:18px}
+.tl{position:relative;background:#0b0e1c;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;min-height:56px}
+.tl canvas{display:block;width:100%}
+.edwrap{overflow-x:auto;background:#0b0e1c;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.edwrap canvas{display:block}
+.edtools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.btn.on{background:var(--gold);color:#201a05;border-color:var(--gold)}
+.btn.danger{color:#ff8a80}
+.btn:disabled{opacity:.4}
+</style>
+<section class="card">
+  <h2>Faixas <span class="sub" style="text-transform:none;letter-spacing:0">toque no nome para escolher onde gravar</span></h2>
+  <div id="tracks"></div>
+</section>
+
+<section class="card">
+  <h2>Editor <span class="jp" id="edTitle"></span></h2>
+  <div class="edwrap" id="edWrap"><canvas id="edCv"></canvas></div>
+  <div class="edtools">
+    <button class="btn" id="bIns">✎ Inserir nota</button>
+    <button class="btn" id="bDelNote" disabled>Apagar nota</button>
+    <button class="btn" id="bUndo">↶ Desfazer gravação</button>
+    <button class="btn danger" id="bClear">Limpar faixa</button>
+    <button class="btn" id="bDemo">Carregar exemplo</button>
+  </div>
+  <p class="hint" id="edHint">Toque numa nota para selecioná-la. Com “Inserir nota” ativo, toque numa linha para criar uma nota na posição da corda que você tocou por último.</p>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.fld select,.fld .row{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);font-size:14px}
+.fld .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fld .row button{width:32px;height:30px;border-radius:8px;border:1px solid var(--line);background:#12162b;font-size:18px;padding:0}
+.fld input[type=range]{width:100%;accent-color:var(--gold)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink)}
+</style>
+<section class="card">
+  <h2>Ajustes do estúdio</h2>
+  <div class="grid2">
+    <label class="fld">Tom do sanshin (todas as cordas juntas)
+      <div class="row"><button id="trDn" aria-label="Baixar um semitom">−</button><span id="trVal">0 semitons</span><button id="trUp" aria-label="Subir um semitom">+</button></div>
+    </label>
+    <label class="fld">Compassos do ciclo
+      <select id="sBars"><option value="2">2 compassos</option><option value="4" selected>4 compassos</option><option value="8">8 compassos</option></select>
+    </label>
+    <label class="fld">Ritmo de fundo
+      <select id="sRhythm">
+        <option value="off">Desligado</option>
+        <option value="marcha">太鼓 たいこ + 三板 さんば · marcha</option>
+        <option value="colcheias">三板 さんば · colcheias contínuas</option>
+      </select>
+    </label>
+    <label class="fld">Quantização da gravação
+      <select id="sQuant"><option value="0">Desligada</option><option value="1">1/4 (semínima)</option><option value="0.5" selected>1/8 (colcheia)</option><option value="0.25">1/16 (semicolcheia)</option></select>
+    </label>
+    <label class="fld">Brilho do timbre <input id="sBright" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+    <label class="fld">Reverberação <input id="sRev" type="range" min="0" max="1" step="0.01" value="0.25"></label>
+    <label class="fld">Volume geral <input id="sVol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+    <label class="fld">Gravação <span class="chk"><input id="tCount" type="checkbox" checked> Contagem de 4 tempos</span></label>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{min-width:42px;padding:6px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);text-align:center}
+.chip b{display:block;font:700 18px/1.1 "Noto Sans JP",sans-serif}
+.chip small{font-size:10px;color:var(--muted)}
+.chip.cur{border-color:var(--gold);background:#2d2a18}
+.chip.done{border-color:#3ecf8e;opacity:.75}
+.msg{min-height:20px;color:var(--teal);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td.k{font:700 18px "Noto Sans JP",sans-serif}
+details summary{cursor:pointer;color:var(--gold);padding:4px 0}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+<section class="card">
+  <h2><span class="jp">稽古</span> Lições <span class="sub" style="text-transform:none;letter-spacing:0">けいこ · treino</span></h2>
+  <div class="inst-top">
+    <select id="lsSel" aria-label="Exercício" style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:1 1 220px"></select>
+    <button class="btn" id="lsStart">Começar</button>
+  </div>
+  <div class="chips" id="lsChips"></div>
+  <div class="msg" id="lsMsg" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><span class="jp">工工四</span> Guia de notação <span class="sub" style="text-transform:none;letter-spacing:0">くんくんしー · kunkunshi</span></h2>
+  <details>
+    <summary>Ver caracteres, leituras e notas na afinação atual</summary>
+    <table id="gTable"></table>
+    <p class="note">As colunas “Posição” contam semitons a partir da corda solta. O sanshin não tem trastes, então as posições sem caractere também soam: aqui aparecem só com o nome da nota. Os nomes das três cordas: 男弦 うーじる (masculina, grave), 中弦 なかじる (do meio), 女弦 みーじる (feminina, aguda).</p>
+  </details>
+</section>
+
+<p class="sub" style="text-align:center;margin:18px 0 6px">Som sintetizado (modelo de corda dedilhada), não é uma gravação de sanshin real. Para ouvir de verdade o timbre da pele de cobra e da palheta, procure gravações de mestres okinawanos.</p>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const el=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mod=(a,n)=>((a%n)+n)%n;
+const NOTE=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+
+/* ---------- dados do instrumento ---------- */
+const STR=[
+ {k:'男弦',r:'うーじる',pt:'corda masculina (grave)',chars:{0:['合','あい'],2:['乙','おつ'],4:['老','ろう'],5:['下老','したろう']}},
+ {k:'中弦',r:'なかじる',pt:'corda do meio',chars:{0:['四','し'],2:['上','じょう'],4:['中','ちゅう'],5:['尺','しゃく'],6:['尺♯','しゃく シャープ'],7:['下尺','したしゃく']}},
+ {k:'女弦',r:'みーじる',pt:'corda feminina (aguda)',chars:{0:['工','こう'],2:['五','ご'],4:['六','ろく'],5:['七','しち'],7:['八','はち'],9:['九','きゅう']}}
+];
+const NP=10; // posições (semitons) por corda
+const TUN={
+ hon:{k:'本調子',r:'ほんちょうし',pt:'afinação padrão',open:[48,53,60]},
+ nia:{k:'二揚',r:'にあげ',pt:'corda do meio elevada',open:[48,55,60]},
+ san:{k:'三下',r:'さんさげ',pt:'corda aguda abaixada',open:[48,53,58]}
+};
+const COLORS=['#ff7a59','#f2c14e','#74d8c4'];
+const KEYS=[
+ ['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP'],
+ ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon'],
+ ['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']];
+const KEYLBL=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L','Ç'],['Z','X','C','V','B','N','M',',','.',';']];
+
+const LESSONS=[
+ {n:'工 工 四 · as três primeiras notas que dão nome à notação',seq:[[2,0],[2,0],[1,0]]},
+ {n:'Cordas soltas: 合 四 工',seq:[[0,0],[1,0],[2,0]]},
+ {n:'男弦 うーじる: 合 乙 老 下老',seq:[[0,0],[0,2],[0,4],[0,5]]},
+ {n:'中弦 なかじる: 四 上 中 尺 尺♯ 下尺',seq:[[1,0],[1,2],[1,4],[1,5],[1,6],[1,7]]},
+ {n:'女弦 みーじる: 工 五 六 七 八 九',seq:[[2,0],[2,2],[2,4],[2,5],[2,7],[2,9]]},
+ {n:'Vai e volta: 合 老 四 上 中 上 四 老 合',seq:[[0,0],[0,4],[1,0],[1,2],[1,4],[1,2],[1,0],[0,4],[0,0]]}
+];
+
+/* ---------- estado ---------- */
+const mkTrack=(name,color)=>({name,color,notes:[],vol:0.9,mute:false});
+const st={bpm:90,bars:4,loop:true,metro:true,countin:true,rhythm:'off',tuning:'hon',transpose:0,mx:false,my:false,pick:true,big:false,kanji:false,fix:true,gapN:3,gapF:5,
+  bright:0.6,reverb:0.25,volume:0.8,quant:0.5,sel:0,
+  tracks:[mkTrack('Faixa 1',COLORS[0]),mkTrack('Faixa 2',COLORS[1]),mkTrack('Faixa 3',COLORS[2])]};
+const T={playing:false,rec:false,pos:0,startCtx:0,sched:0,spb:60/90,take:0,timer:null,ending:false};
+let editInsert=false, selNote=null, lastPos=[0,0,0], dirty=true;
+
+const midiOf=(s,p)=>TUN[st.tuning].open[s]+st.transpose+p;
+const freqOf=(s,p)=>440*Math.pow(2,(midiOf(s,p)-69)/12);
+const noteName=(s,p)=>NOTE[mod(midiOf(s,p),12)];
+const noteFull=(s,p)=>noteName(s,p)+(Math.floor(midiOf(s,p)/12)-1);
+const charOf=(s,p)=>STR[s].chars[p]?STR[s].chars[p][0]:null;
+
+/* ---------- áudio ---------- */
+let ctx,bus,master,toneLP,wet,dry,fx;
+const cache=new Map(), voices={};
+let noiseBuf, atkBuf;
+function initAudio(){
+  if(ctx){ if(ctx.state==='suspended') ctx.resume(); return; }
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  ctx.onstatechange=updateBanner;
+  const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; comp.attack.value=0.003; comp.release.value=0.2;
+  master=ctx.createGain(); master.connect(comp); comp.connect(ctx.destination);
+  bus=ctx.createGain();
+  const pk=(f,q,g)=>{const b=ctx.createBiquadFilter(); b.type='peaking'; b.frequency.value=f; b.Q.value=q; b.gain.value=g; return b;};
+  const b1=pk(190,1.2,5), b2=pk(1100,1.4,3), b3=pk(2700,1,6);
+  toneLP=ctx.createBiquadFilter(); toneLP.type='lowpass'; toneLP.Q.value=0.6;
+  bus.connect(b1); b1.connect(b2); b2.connect(b3); b3.connect(toneLP);
+  dry=ctx.createGain(); wet=ctx.createGain();
+  toneLP.connect(dry); dry.connect(master);
+  const conv=ctx.createConvolver(); conv.buffer=makeIR(1.7); toneLP.connect(conv); conv.connect(wet); wet.connect(master);
+  fx=ctx.createGain(); fx.connect(master); // percussão / cliques
+  // buffers auxiliares
+  const sr=ctx.sampleRate; noiseBuf=ctx.createBuffer(1,Math.floor(sr*0.5),sr);
+  const nd=noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  atkBuf=ctx.createBuffer(1,Math.floor(sr*0.05),sr);
+  const ad=atkBuf.getChannelData(0); let pr=0;
+  for(let i=0;i<ad.length;i++){const r=Math.random()*2-1; ad[i]=(r-pr)*Math.exp(-i/(sr*0.007)); pr=r;}
+  applyMix();
+}
+// desbloqueio do áudio: celulares só liberam o som após um toque completo (touchend/click)
+function updateBanner(){
+  const b=$('#audioBanner'); if(!b) return;
+  b.hidden=!!(ctx&&ctx.state==='running');
+}
+function unlockAudio(){
+  try{
+    initAudio();
+    if(ctx.state!=='running'){
+      ctx.resume().then(updateBanner).catch(()=>{});
+      const s=ctx.createBufferSource(); s.buffer=ctx.createBuffer(1,1,22050); s.connect(ctx.destination); s.start(0);
+    }
+    setTimeout(updateBanner,150);
+  }catch(e){}
+}
+['touchend','pointerup','click','keydown'].forEach(ev=>window.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{}); });
+function makeIR(sec){
+  const sr=ctx.sampleRate,n=Math.floor(sr*sec),b=ctx.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}
+  return b;
+}
+function applyMix(){
+  if(!ctx) return;
+  toneLP.frequency.value=600*Math.pow(16,st.bright);
+  wet.gain.value=st.reverb*0.8; dry.gain.value=1-st.reverb*0.3;
+  master.gain.value=st.volume;
+  bus.gain.value=0.9;
+}
+// Karplus-Strong com atraso fracionário (all-pass) e filtro de perda ajustável
+function ksBuffer(freq){
+  const key=freq.toFixed(2); if(cache.has(key)) return cache.get(key);
+  const sr=ctx.sampleRate, n=Math.floor(sr*1.9), P=sr/freq;
+  const b=0.62, lpDelay=1-b;                       // filtro 2-taps: y=b*x+(1-b)*x[-1]
+  const N=Math.max(2,Math.floor(P-lpDelay-0.5));
+  const D=P-lpDelay-N, C=(1-D)/(1+D);
+  const line=new Float32Array(N); let seed=(freq*1000)|0||1, s1=0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/2147483648-1;};
+  for(let i=0;i<N;i++){const r=rnd(); s1+=0.6*(r-s1); line[i]=s1;}
+  const k=Math.max(1,Math.floor(N*0.16)), tmp=Float32Array.from(line);   // posição da palhetada
+  for(let i=0;i<N;i++) line[i]=tmp[i]-tmp[mod(i-k,N)];
+  let mean=0; for(let i=0;i<N;i++) mean+=line[i]; mean/=N; let mx=1e-6;
+  for(let i=0;i<N;i++){line[i]-=mean; mx=Math.max(mx,Math.abs(line[i]));} for(let i=0;i<N;i++) line[i]/=mx;
+  const t60=clamp(1.9-0.0011*freq,0.75,1.9), g=Math.exp(Math.log(0.001)/(t60*freq));
+  const out=new Float32Array(n); let idx=0,prev=0,apIn=0,apOut=0;
+  for(let i=0;i<n;i++){
+    const x=line[idx]; out[i]=x;
+    const lp=b*x+(1-b)*prev; prev=x;
+    const ap=C*lp+apIn-C*apOut; apIn=lp; apOut=ap;
+    line[idx]=ap*g; idx=(idx+1)%N;
+  }
+  let pk=0; for(let i=0;i<n;i++) pk=Math.max(pk,Math.abs(out[i]));
+  const fade=Math.floor(sr*0.12);
+  for(let i=0;i<n;i++){let a=0.9/pk; if(i>n-fade) a*=(n-i)/fade; out[i]*=a;}
+  const buf=ctx.createBuffer(1,n,sr); buf.copyToChannel(out,0); cache.set(key,buf); return buf;
+}
+function pluck(s,p,vel,when,gain,vkey){
+  initAudio();
+  const t=when||ctx.currentTime, f=freqOf(s,p);
+  const key=vkey||('L'+s), pv=voices[key];
+  if(pv){pv.g.gain.cancelScheduledValues(t); pv.g.gain.setTargetAtTime(0,t,0.012); try{pv.a.stop(t+0.15);pv.b.stop(t+0.15);}catch(e){}}
+  const g=ctx.createGain(); g.gain.value=vel*(gain==null?0.9:gain)*(s===0?1.1:s===2?0.9:1);
+  const a=ctx.createBufferSource(); a.buffer=ksBuffer(f); a.connect(g);
+  const b=ctx.createBufferSource(); b.buffer=atkBuf; const bg=ctx.createGain(); bg.gain.value=0.35+0.3*vel; b.connect(bg); bg.connect(g);
+  g.connect(bus); a.start(t); b.start(t); voices[key]={a,b,g};
+  a.onended=()=>{ if(voices[key]&&voices[key].a===a) delete voices[key]; };
+}
+// percussão e metrônomo
+function click(t,acc){const o=ctx.createOscillator(),g=ctx.createGain(); o.type='square'; o.frequency.value=acc?1500:1000; g.gain.setValueAtTime(acc?0.22:0.14,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.04); o.connect(g); g.connect(fx); o.start(t); o.stop(t+0.05);}
+function taiko(t,v){const o=ctx.createOscillator(),g=ctx.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(52,t+0.16); g.gain.setValueAtTime(0.7*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.32); o.connect(g); g.connect(fx); o.start(t); o.stop(t+0.35);
+  const n=ctx.createBufferSource(); n.buffer=noiseBuf; const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900; const ng=ctx.createGain(); ng.gain.setValueAtTime(0.25*v,t); ng.gain.exponentialRampToValueAtTime(0.001,t+0.05); n.connect(f); f.connect(ng); ng.connect(fx); n.start(t); n.stop(t+0.08);}
+function sanba(t,v){const n=ctx.createBufferSource(); n.buffer=noiseBuf; const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=3600; f.Q.value=1.6; const g=ctx.createGain(); g.gain.setValueAtTime(0.5*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.06); n.connect(f); f.connect(g); g.connect(fx); n.start(t); n.stop(t+0.08);}
+function rhythm(t,idx){
+  if(st.rhythm==='marcha'){ if(idx===0||idx===4) taiko(t,idx===0?1:0.75); if(idx===2||idx===6) sanba(t,0.9); }
+  else if(st.rhythm==='colcheias'){ sanba(t,idx%2?0.4:0.8); if(idx===0) taiko(t,0.9); }
+}
+
+/* ---------- interface do braço ---------- */
+const neck=$('#neck'), panel=$('#pickPanel'); const cells=[[],[],[]], rows=[], picks=[], ppicks=[];
+const bothPicks=s=>[picks[s],ppicks[s]].filter(Boolean);
+function buildNeck(){
+  for(let s=0;s<3;s++){
+    const row=el('div','srow s'+s); rows.push(row);
+    row.innerHTML=`<div class="slabel"><b>${STR[s].k}</b><small>${STR[s].r}</small><em></em></div>`;
+    for(let p=0;p<NP;p++){
+      const c=el('div','cell'); c.dataset.s=s; c.dataset.p=p; c.setAttribute('role','button');
+      if(!STR[s].chars[p]) c.classList.add('nok');
+      if(!STR.some(x=>x.chars[p])) c.classList.add('colx');
+      c.innerHTML='<b></b><i></i><span class="kbk">'+KEYLBL[s][p]+'</span>'; row.append(c); cells[s][p]=c;
+    }
+    const k=el('div','pickbtn'); k.dataset.s=s; k.setAttribute('role','button'); k.setAttribute('aria-label','撥 ばち, palheta da '+STR[s].k);
+    k.innerHTML='<b>撥</b><i></i><small>ばち</small>'; row.append(k); picks[s]=k;
+    const k2=k.cloneNode(true); panel.append(k2); ppicks[s]=k2;
+    neck.append(row);
+  }
+}
+function refreshLabels(){
+  for(let s=0;s<3;s++) for(let p=0;p<NP;p++){
+    const c=cells[s][p], ch=STR[s].chars[p], b=c.children[0];
+    b.textContent=ch?ch[0]:'·'; b.className=ch?(ch[0].length>1?'two':''):'ghost';
+    c.children[1].textContent=noteName(s,p);
+    c.setAttribute('aria-label',STR[s].k+' '+(ch?ch[0]+' ':'')+noteFull(s,p));
+  }
+  for(let s=0;s<3;s++){ updatePick(s); const em=rows[s]&&rows[s].querySelector('.slabel em'); if(em) em.textContent=noteFull(s,0); }
+  const tv=(st.transpose>0?'+':'')+st.transpose;
+  $('#trVal').textContent=noteName(0,0)+' · '+tv+' semitons';
+  const desc=st.transpose===0?'padrão':st.transpose<0?'mais grave':'mais agudo';
+  for(const id of ['#tomOut','#fsTomOut']) $(id).innerHTML='<b>'+[0,1,2].map(s=>noteName(s,0)).join('·')+'</b>'+tv+' · '+desc;
+  buildGuide();
+}
+function flash(s,p){
+  const c=cells[s][p]; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+  const r=rows[s]; r.classList.remove('vib'); void r.offsetWidth; r.classList.add('vib');
+}
+const down=new Map(), held=[null,null,null];
+function targetAt(x,y){
+  const e=document.elementFromPoint(x,y); if(!e||!e.closest) return null;
+  let c=e.closest('.cell');
+  if(c&&neck.contains(c)&&st.kanji&&c.classList.contains('nok')){
+    const s=+c.dataset.s; let best=null,bd=1e9;
+    for(const k of cells[s]){ if(k.classList.contains('nok')||getComputedStyle(k).display==='none') continue;
+      const r=k.getBoundingClientRect(), d=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y); if(d<bd){bd=d;best=k;} }
+    c=best;
+  }
+  if(c&&neck.contains(c)) return {t:'c',s:+c.dataset.s,p:+c.dataset.p,el:c};
+  const k=e.closest('.pickbtn'); if(k&&(neck.contains(k)||panel.contains(k))&&st.pick) return {t:'k',s:+k.dataset.s,p:-1,el:k};
+  return null;
+}
+function press(s,p,vel){
+  initAudio(); const tr=st.tracks[st.sel];
+  pluck(s,p,vel,0,tr.vol,'L'+s); flash(s,p); lastPos[s]=p;
+  recordNote(s,p,vel); lessonHit(s,p);
+}
+function updatePick(s){ const p=held[s]==null?0:held[s]; for(const k of bothPicks(s)) k.children[1].textContent=charOf(s,p)||noteName(s,p); }
+function setHeld(s,p){
+  if(held[s]!=null) cells[s][held[s]].classList.remove('on');
+  held[s]=p; heldAt[s]=p!=null?performance.now():0; if(p!=null) cells[s][p].classList.add('on'); updatePick(s); bothPicks(s).forEach(k=>k.classList.toggle('armed',p!=null));
+}
+const heldAt=[0,0,0];
+/* correção de dedo: o 撥 de uma corda sem nota pressionada usa a coluna da nota pressionada em outra corda */
+function fixedPos(s){
+  if(held[s]!=null||!st.fix) return held[s]==null?0:held[s];
+  let t=-1; for(let o=0;o<3;o++) if(o!==s&&held[o]!=null&&(t<0||heldAt[o]>heldAt[t])) t=o;
+  if(t<0) return 0;
+  let p=held[t];
+  if(st.kanji&&!STR[s].chars[p]){ let best=0,bd=99; for(let q=1;q<NP;q++) if(STR[s].chars[q]&&Math.abs(q-p)<bd){bd=Math.abs(q-p);best=q;} p=best; }
+  return p;
+}
+function doPick(s,vel){ press(s,fixedPos(s),vel); }
+function engage(g,vel){
+  if(g.t==='k'){ g.el.classList.add('on'); doPick(g.s,vel); }
+  else if(st.pick) setHeld(g.s,g.p);
+  else { g.el.classList.add('on'); press(g.s,g.p,vel); }
+}
+function releaseTarget(g){
+  if(g.t==='k') g.el.classList.remove('on');
+  else if(st.pick){ if(held[g.s]===g.p) setHeld(g.s,null); }
+  else g.el.classList.remove('on');
+}
+neck.addEventListener('pointerdown',e=>{
+  const g=targetAt(e.clientX,e.clientY); if(!g) return; e.preventDefault();
+  down.set(e.pointerId,g); engage(g,0.9);
+});
+panel.addEventListener('pointerdown',e=>{
+  const g=targetAt(e.clientX,e.clientY); if(!g) return; e.preventDefault();
+  down.set(e.pointerId,g); engage(g,0.9);
+});
+panel.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('pointermove',e=>{
+  const cur=down.get(e.pointerId); if(!cur) return;
+  const g=targetAt(e.clientX,e.clientY); if(!g||(g.t===cur.t&&g.s===cur.s&&g.p===cur.p)) return;
+  releaseTarget(cur); down.set(e.pointerId,g); engage(g,g.s===cur.s&&g.t==='c'?0.55:0.8);
+});
+const up=e=>{const cur=down.get(e.pointerId); if(cur){releaseTarget(cur); down.delete(e.pointerId);}};
+window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+neck.addEventListener('contextmenu',e=>e.preventDefault());
+const keymap={}; KEYS.forEach((r,s)=>r.forEach((c,p)=>keymap[c]={s,p}));
+const kdown=new Set();
+window.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||''))&&e.code!=='Space') return;
+  if(e.code==='Space'&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault(); togglePlay(); return;}
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(/INPUT|SELECT/.test(e.target.tagName)) return;
+  if(st.pick&&/^Digit[123]$/.test(e.code)){ const s=+e.code.slice(5)-1; bothPicks(s).forEach(k=>k.classList.add('on')); doPick(s,0.9); setTimeout(()=>bothPicks(s).forEach(k=>k.classList.remove('on')),110); return; }
+  const m=keymap[e.code]; if(!m) return;
+  if(st.kanji&&!STR[m.s].chars[m.p]) return;
+  kdown.add(e.code);
+  if(st.pick) setHeld(m.s,m.p); else {cells[m.s][m.p].classList.add('on'); press(m.s,m.p,0.9);}
+});
+window.addEventListener('keyup',e=>{const m=keymap[e.code]; if(m&&kdown.delete(e.code)){ if(st.pick){ if(held[m.s]===m.p) setHeld(m.s,null);} else cells[m.s][m.p].classList.remove('on'); }});
+$('#kbToggle').addEventListener('click',e=>{e.preventDefault(); const on=document.body.classList.toggle('showkb'); e.target.textContent=on?'ocultar teclas':'mostrar teclas';});
+
+/* ---------- tela cheia e espelho ---------- */
+const card=$('#instCard'); let fsOn=false;
+function applyView(){
+  neck.classList.toggle('pick',!!st.pick); neck.classList.toggle('big',!!st.big); neck.classList.toggle('kanji',!!st.kanji);
+  for(const id of ['#bKanji','#fsKanji']) $(id).classList.toggle('on',!!st.kanji);
+  for(const id of ['#bFix','#fsFix']) $(id).classList.toggle('on',!!st.fix);
+  let nc=0; for(let p=0;p<NP;p++){ if(st.pick&&p===0) continue; if(st.big&&p>7) continue; nc++; }
+  neck.style.setProperty('--nc',nc);
+  for(const id of ['#bBig','#fsBig']) $(id).classList.toggle('on',!!st.big);
+  neck.classList.toggle('mx',!!st.mx); neck.classList.toggle('my',!!st.my);
+  for(const id of ['#bMx','#fsMx']) $(id).classList.toggle('on',!!st.mx);
+  for(const id of ['#bMy','#fsMy']) $(id).classList.toggle('on',!!st.my);
+  card.classList.toggle('pmx',!!st.mx); card.classList.toggle('pmy',!!st.my); panel.classList.toggle('big',!!st.big);
+}
+const isPortrait=()=>window.innerHeight>window.innerWidth;
+function fitRot(){ if(fsOn){ card.classList.toggle('rot',isPortrait()); $('#fsRot').classList.toggle('on',card.classList.contains('rot')); } applyGap(); }
+/* espaço entre as cordas: no modo normal muda a altura de cada corda; na tela cheia, quanto da tela o braço ocupa */
+const GAP_N=[40,48,56,68,80,92,104,116], GAP_F=[0.45,0.55,0.65,0.75,0.87,1];
+function applyGap(){
+  st.gapN=clamp(st.gapN|0,0,GAP_N.length-1); st.gapF=clamp(st.gapF|0,0,GAP_F.length-1);
+  neck.style.setProperty('--rh',GAP_N[st.gapN]+'px');
+  const f=GAP_F[st.gapF];
+  if(fsOn&&f<1){
+    const bar=$('#fsBar'), cs=getComputedStyle(card);
+    const avail=$('#neckWrap').clientHeight;
+    neck.classList.add('gapset'); neck.style.height=Math.max(150,Math.floor(avail*f))+'px';
+  } else { neck.classList.remove('gapset'); neck.style.height=''; }
+  const lv=fsOn?st.gapF:st.gapN, n=fsOn?GAP_F.length:GAP_N.length, txt='<b>↕ '+(lv+1)+'/'+n+'</b>'+(lv===0?'juntas':lv===n-1?'máximo':'espaço');
+  for(const id of ['#gapOut','#fsGapOut']) $(id).innerHTML=txt;
+  for(const id of ['#gapDn','#fsGapDn']) $(id).disabled=lv<=0;
+  for(const id of ['#gapUp','#fsGapUp']) $(id).disabled=lv>=n-1;
+  requestAnimationFrame(()=>{ const r=rows[0]?rows[0].offsetHeight:68; neck.classList.toggle('compact',r<(fsOn?88:60)); neck.classList.toggle('tiny',r<46); });
+  dirty=true;
+}
+const stepGap=d=>{ if(fsOn) st.gapF+=d; else st.gapN+=d; applyGap(); save(); };
+for(const p of ['gap','fsGap']){ $('#'+p+'Dn').onclick=()=>stepGap(-1); $('#'+p+'Up').onclick=()=>stepGap(1); }
+function enterFs(){
+  if(fsOn) return; fsOn=true; card.classList.add('fs'); document.body.style.overflow='hidden'; fitRot(); window.scrollTo(0,0); setTimeout(applyGap,350);
+  try{ const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+  try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
+  dirty=true;
+}
+function exitFs(){
+  if(!fsOn) return; fsOn=false; card.classList.remove('fs','rot'); document.body.style.overflow='';
+  try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+  applyGap(); dirty=true;
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&fsOn) exitFs(); });
+window.addEventListener('resize',fitRot);
+window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&fsOn) exitFs(); });
+$('#bFs').onclick=enterFs; $('#fsX').onclick=exitFs;
+const togMx=()=>{st.mx=!st.mx; applyView(); save();}, togMy=()=>{st.my=!st.my; applyView(); save();};
+const togKanji=()=>{st.kanji=!st.kanji; if(st.kanji) for(let s=0;s<3;s++){ if(held[s]!=null&&!STR[s].chars[held[s]]) setHeld(s,null);} applyView(); save();};
+const togFix=()=>{st.fix=!st.fix; applyView(); save();};
+$('#bFix').onclick=togFix; $('#fsFix').onclick=togFix;
+$('#bKanji').onclick=togKanji; $('#fsKanji').onclick=togKanji;
+const togBig=()=>{st.big=!st.big; for(let s=0;s<3;s++){ if(held[s]!=null&&held[s]>7) setHeld(s,null);} applyView(); save();};
+$('#bBig').onclick=togBig; $('#fsBig').onclick=togBig;
+$('#bMx').onclick=togMx; $('#fsMx').onclick=togMx; $('#bMy').onclick=togMy; $('#fsMy').onclick=togMy;
+$('#fsRot').onclick=()=>{ card.classList.toggle('rot'); $('#fsRot').classList.toggle('on',card.classList.contains('rot')); };
+$('#fsPlay').onclick=()=>togglePlay();
+$('#fsRec').onclick=()=>$('#bRec').click();
+
+/* ---------- transporte ---------- */
+const Lbeats=()=>st.bars*4;
+function curPos(){
+  if(!T.playing) return T.pos;
+  const abs=(ctx.currentTime-T.startCtx)/T.spb;
+  if(abs<0) return abs;
+  return st.loop?mod(abs,Lbeats()):Math.min(abs,Lbeats());
+}
+function play(rec){
+  initAudio(); const L=Lbeats(); let from=T.pos; if(!st.loop&&from>=L-0.01) from=0;
+  const pre=(rec&&st.countin&&from<0.01)?4:0;
+  T.spb=60/st.bpm; const now=ctx.currentTime+0.08;
+  T.startCtx=now-(from-pre)*T.spb; T.sched=from-pre; T.playing=true; T.ending=false;
+  if(rec){T.rec=true; T.take++;} else T.rec=false;
+  st.tracks.forEach(t=>t.notes.forEach(n=>{delete n._c;}));
+  clearInterval(T.timer); T.timer=setInterval(tick,25); tick(); ui();
+}
+function stop(){
+  if(T.playing){T.pos=Math.max(0,curPos());}
+  T.playing=false; T.rec=false; clearInterval(T.timer); ui(); save();
+}
+function togglePlay(){ if(T.playing) stop(); else play(false); }
+function tick(){
+  if(!T.playing) return;
+  const now=ctx.currentTime, spb=T.spb, L=Lbeats(), from=T.sched, until=(now+0.16-T.startCtx)/spb;
+  if(until<=from) return;
+  for(let k=Math.ceil(from*2-1e-9); k/2<until-1e-9; k++){
+    const b=k/2, t=T.startCtx+b*spb;
+    if(!st.loop&&b>=L) break;
+    if(k%2===0&&(st.metro||b<0)) click(t,mod(b,4)===0);
+    if(b>=0) rhythm(t,mod(k,8));
+  }
+  const c0=Math.floor(Math.max(from,0)/L), c1=st.loop?Math.floor(until/L):0;
+  const anySolo=false;
+  st.tracks.forEach((tr,ti)=>{
+    if(tr.mute||anySolo) return;
+    for(const n of tr.notes) for(let c=c0;c<=c1;c++){
+      const abs=c*L+n.t;
+      if(abs>=from&&abs<until&&abs>=0){
+        if(n._c===c) continue;
+        const t=T.startCtx+abs*spb; pluck(n.s,n.p,n.v,t,tr.vol,'T'+ti+':'+n.s);
+        setTimeout(()=>flash(n.s,n.p),Math.max(0,(t-ctx.currentTime)*1000));
+      }
+    }
+  });
+  T.sched=until;
+  if(!st.loop&&until>=L&&!T.ending){T.ending=true; setTimeout(()=>{if(T.playing){stop(); T.pos=0; dirty=true;}},Math.max(0,(T.startCtx+L*spb-ctx.currentTime)*1000)+250);}
+}
+function recordNote(s,p,v){
+  if(!T.playing||!T.rec) return;
+  const abs=(ctx.currentTime-T.startCtx)/T.spb; if(abs<0) return;
+  const L=Lbeats(); if(!st.loop&&abs>=L) return;
+  let t=mod(abs,L); if(st.quant>0) t=Math.round(t/st.quant)*st.quant; if(t>=L) t-=L;
+  const tr=st.tracks[st.sel]; tr.notes.push({t,s,p,v:+v.toFixed(2),k:T.take,_c:Math.floor(abs/L)});
+  dirty=true;
+}
+function setBpm(v){
+  v=clamp(Math.round(+v)||90,40,220);
+  if(T.playing){const now=ctx.currentTime, abs=(now-T.startCtx)/T.spb; T.spb=60/v; T.startCtx=now-abs*T.spb;}
+  st.bpm=v; $('#bpm').value=v; save();
+}
+function seek(pos){
+  T.pos=clamp(pos,0,Lbeats()-0.001);
+  if(T.playing){T.startCtx=ctx.currentTime-T.pos*T.spb; T.sched=T.pos; st.tracks.forEach(t=>t.notes.forEach(n=>{delete n._c;}));}
+  dirty=true;
+}
+function ui(){
+  $('#bPlay').classList.toggle('on',T.playing);
+  $('#icPlay').innerHTML=T.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';
+  $('#bRec').classList.toggle('on',T.rec);
+  $('#fsPlay').classList.toggle('on',T.playing); $('#fsPlay').textContent=T.playing?'⏸':'▶';
+  $('#fsRec').classList.toggle('on',T.rec);
+  $('#tMetro').classList.toggle('on',st.metro); $('#tLoop').classList.toggle('on',st.loop);
+  $('#tMetro').setAttribute('aria-pressed',st.metro); $('#tLoop').setAttribute('aria-pressed',st.loop);
+  dirty=true;
+}
+$('#bPlay').onclick=togglePlay;
+$('#bRec').onclick=()=>{
+  if(T.rec){T.rec=false; ui(); return;}
+  if(T.playing){T.rec=true; T.take++; ui();} else play(true);
+};
+$('#bRew').onclick=()=>{const was=T.playing,rec=T.rec; if(was) stop(); T.pos=0; dirty=true; if(was) play(rec);};
+$('#tMetro').onclick=()=>{st.metro=!st.metro; ui(); save();};
+$('#tLoop').onclick=()=>{st.loop=!st.loop; ui(); save();};
+$('#bpmDn').onclick=()=>setBpm(st.bpm-1); $('#bpmUp').onclick=()=>setBpm(st.bpm+1);
+$('#bpm').addEventListener('change',e=>setBpm(e.target.value));
+
+/* ---------- faixas e editor ---------- */
+const trackBox=$('#tracks'), miniCv=[];
+function buildTracks(){
+  trackBox.innerHTML=''; miniCv.length=0;
+  st.tracks.forEach((tr,i)=>{
+    const w=el('div','trk'); w.style.setProperty('--c',tr.color);
+    w.innerHTML=`<div class="th"><div class="nm"><span class="dot"></span><span>${tr.name}</span></div><div class="ctl"><button class="mbtn" title="Mudo" aria-label="Silenciar ${tr.name}">M</button><input type="range" min="0" max="1" step="0.01" value="${tr.vol}" aria-label="Volume ${tr.name}"></div></div><div class="tl"><canvas></canvas></div>`;
+    const th=w.querySelector('.th'), mb=w.querySelector('.mbtn'), vr=w.querySelector('input'), tl=w.querySelector('.tl'), cv=w.querySelector('canvas');
+    th.addEventListener('click',e=>{ if(e.target===mb||e.target===vr) return; st.sel=i; selNote=null; refreshSel(); save(); });
+    mb.classList.toggle('on',tr.mute);
+    mb.addEventListener('click',()=>{tr.mute=!tr.mute; mb.classList.toggle('on',tr.mute); save();});
+    vr.addEventListener('input',()=>{tr.vol=+vr.value;});
+    vr.addEventListener('change',save);
+    tl.addEventListener('click',e=>{const r=tl.getBoundingClientRect(); seek((e.clientX-r.left)/r.width*Lbeats());});
+    miniCv.push(cv); trackBox.append(w);
+  });
+  refreshSel();
+}
+function refreshSel(){
+  [...trackBox.children].forEach((w,i)=>w.classList.toggle('sel',i===st.sel));
+  $('#edTitle').textContent='· '+st.tracks[st.sel].name; $('#bDelNote').disabled=!selNote; dirty=true;
+}
+const edCv=$('#edCv'), edWrap=$('#edWrap'), ED_TOP=18, ED_LANE=34;
+function sizeCanvas(cv,W,H){
+  const dpr=window.devicePixelRatio||1;
+  if(cv._w!==W||cv._h!==H||cv._d!==dpr){cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=W+'px'; cv.style.height=H+'px'; cv._w=W; cv._h=H; cv._d=dpr;}
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); return g;
+}
+function drawRoll(cv,tr,W,H,top,pos,full){
+  const g=sizeCanvas(cv,W,H), L=Lbeats(), ppb=W/L, lh=(H-top)/3;
+  for(let s=0;s<3;s++){
+    g.fillStyle=s%2?'#0f1326':'#121730'; g.fillRect(0,top+s*lh,W,lh);
+    g.strokeStyle=COLORS[s]+'55'; g.lineWidth=1; g.beginPath(); g.moveTo(0,top+s*lh+lh/2); g.lineTo(W,top+s*lh+lh/2); g.stroke();
+  }
+  for(let b=0;b<=L;b++){
+    const x=b*ppb; g.strokeStyle=b%4===0?'#3a4270':'#20264a'; g.lineWidth=b%4===0?1.2:1;
+    g.beginPath(); g.moveTo(x,b%4===0?0:top); g.lineTo(x,H); g.stroke();
+    if(full&&b%4===0&&b<L){g.fillStyle='#99a2c6'; g.font='11px system-ui'; g.fillText(String(b/4+1),x+4,12);}
+  }
+  const showCh=full&&ppb>=20;
+  for(const n of tr.notes){
+    const x=n.t*ppb, w=Math.max(full?Math.min(ppb*0.46,16):3,3), y=top+n.s*lh+3, h=lh-6, sel=n===selNote;
+    g.fillStyle=sel?'#ffffff':COLORS[n.s]; g.globalAlpha=tr.mute?0.35:1;
+    g.beginPath(); g.roundRect?g.roundRect(x,y,w,h,full?5:2):g.rect(x,y,w,h); g.fill(); g.globalAlpha=1;
+    if(showCh){
+      const ch=charOf(n.s,n.p); g.fillStyle=sel?'#111':'#10131f'; g.textAlign='left';
+      if(ch){g.font='700 '+(ch.length>1?9:13)+'px "Noto Sans JP",sans-serif'; g.fillText(ch,x+w+3,y+h/2+5);}
+      else{g.font='10px system-ui'; g.fillStyle='#99a2c6'; g.fillText(noteName(n.s,n.p),x+w+3,y+h/2+4);}
+    }
+  }
+  if(pos!=null){const x=pos*ppb; g.strokeStyle='#ff5b4d'; g.lineWidth=2; g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke();}
+}
+function drawAll(){
+  const pos=curPos(), dp=pos<0?0:pos;
+  const o=$('#pos'); if(pos<0) o.textContent='▸ '+Math.ceil(-pos); else o.textContent=(Math.floor(dp/4)+1)+' · '+(Math.floor(dp%4)+1);
+  $('#fsPos').textContent=o.textContent;
+  st.tracks.forEach((tr,i)=>{const cv=miniCv[i],tl=cv.parentElement; drawRoll(cv,tr,Math.max(120,tl.clientWidth),56,0,pos<0?null:pos,false);});
+  const L=Lbeats(), avail=edWrap.clientWidth-2, ppb=Math.max(30,avail/L), W=Math.round(ppb*L);
+  drawRoll(edCv,st.tracks[st.sel],W,ED_TOP+3*ED_LANE,ED_TOP,pos<0?null:pos,true);
+  if(T.playing){const x=dp*ppb; if(x<edWrap.scrollLeft+20||x>edWrap.scrollLeft+edWrap.clientWidth-40) edWrap.scrollLeft=Math.max(0,x-40);}
+}
+function frame(){ if(T.playing||dirty){drawAll(); dirty=false;} requestAnimationFrame(frame); }
+new ResizeObserver(()=>{dirty=true;}).observe(document.body);
+
+edCv.addEventListener('click',e=>{
+  const r=edCv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, L=Lbeats(), ppb=r._w||edCv._w/L;
+  const pp=edCv._w/L, tr=st.tracks[st.sel];
+  if(y<ED_TOP){seek(x/pp); return;}
+  const lane=clamp(Math.floor((y-ED_TOP)/ED_LANE),0,2);
+  const hit=tr.notes.find(n=>n.s===lane&&x>=n.t*pp-4&&x<=n.t*pp+Math.max(Math.min(pp*0.46,16),3)+4);
+  if(hit){selNote=(selNote===hit)?null:hit; if(selNote) pluck(hit.s,hit.p,0.8,0,tr.vol,'E'); }
+  else if(editInsert){
+    const q=st.quant>0?st.quant:0.25; let t=Math.round((x/pp)/q)*q; if(t>=L) t=L-q; if(t<0) t=0;
+    const n={t,s:lane,p:lastPos[lane],v:0.85,k:0}; tr.notes.push(n); selNote=n; pluck(n.s,n.p,0.8,0,tr.vol,'E');
+  } else selNote=null;
+  $('#bDelNote').disabled=!selNote; dirty=true; save();
+});
+$('#bIns').onclick=e=>{editInsert=!editInsert; e.target.classList.toggle('on',editInsert);};
+$('#bDelNote').onclick=()=>{const tr=st.tracks[st.sel]; if(selNote){tr.notes=tr.notes.filter(n=>n!==selNote); selNote=null; $('#bDelNote').disabled=true; dirty=true; save();}};
+$('#bUndo').onclick=()=>{const tr=st.tracks[st.sel]; const mk=Math.max(0,...tr.notes.map(n=>n.k||0)); if(mk>0) tr.notes=tr.notes.filter(n=>n.k!==mk); else tr.notes.pop(); selNote=null; dirty=true; save();};
+$('#bClear').onclick=()=>{ if(!confirmClear()) return; st.tracks[st.sel].notes=[]; selNote=null; dirty=true; save(); };
+let clearArm=0;
+function confirmClear(){ const b=$('#bClear'); if(Date.now()-clearArm<2500){b.textContent='Limpar faixa'; clearArm=0; return true;} clearArm=Date.now(); b.textContent='Toque de novo para limpar'; setTimeout(()=>{if(clearArm&&Date.now()-clearArm>=2400) {b.textContent='Limpar faixa'; clearArm=0;}},2600); return false; }
+$('#bDemo').onclick=()=>{
+  // exemplo simples e original: base com cordas soltas e uma melodia em 工 五 六 七 八
+  const bass=[[0,0,0],[1,1,0],[2,0,0],[3,1,0]], L=Lbeats();
+  const t1=st.tracks[0], t2=st.tracks[1]; t1.notes=[]; t2.notes=[];
+  for(let bar=0;bar<st.bars;bar++){
+    [[0,0,0],[1,1,0],[2,0,0],[3,1,0]].forEach(([b,s,p])=>t1.notes.push({t:bar*4+b,s:s===1?1:0,p,v:0.8,k:1}));
+    t1.notes.push({t:bar*4+1.5,s:2,p:0,v:0.5,k:1},{t:bar*4+3.5,s:2,p:0,v:0.5,k:1});
+  }
+  const mel=[[0,2,4],[1,2,5],[2,2,7],[3,2,5],[4,2,4],[5,2,2],[6,2,4],[7,2,0],[8,2,4],[9,2,5],[10,2,7],[11,2,9],[12,2,7],[13,2,5],[14,2,4],[15,2,0]];
+  mel.forEach(([b,s,p])=>{ if(b<L) t2.notes.push({t:b,s,p,v:0.9,k:1}); });
+  if(!st.rhythm||st.rhythm==='off'){st.rhythm='marcha'; $('#sRhythm').value='marcha';}
+  selNote=null; dirty=true; save();
+};
+
+/* ---------- ajustes ---------- */
+function buildSelects(){
+  $('#sTuning').innerHTML=Object.entries(TUN).map(([k,t])=>{const o=t.open.map((m,i)=>NOTE[mod(m,12)]).join('–'); return `<option value="${k}">${t.k} · ${t.r} · ${t.pt} (${o})</option>`;}).join('');
+  $('#lsSel').innerHTML=LESSONS.map((l,i)=>`<option value="${i}">${l.n}</option>`).join('');
+}
+$('#sTuning').onchange=e=>{st.tuning=e.target.value; cache.clear(); refreshLabels(); save();};
+const TR_MIN=-7, TR_MAX=7;
+const setTr=v=>{st.transpose=clamp(v,TR_MIN,TR_MAX); cache.clear(); refreshLabels(); save();
+  for(const id of ['#trDn','#tomDn','#fsTomDn']) $(id).disabled=st.transpose<=TR_MIN;
+  for(const id of ['#trUp','#tomUp','#fsTomUp']) $(id).disabled=st.transpose>=TR_MAX;
+  if(ctx) pluck(0,0,0.7,0,0.9,'TOM');};
+for(const p of ['tr','tom','fsTom']){ $('#'+p+'Dn').onclick=()=>setTr(st.transpose-1); $('#'+p+'Up').onclick=()=>setTr(st.transpose+1); }
+$('#sBars').onchange=e=>{st.bars=+e.target.value; T.pos=Math.min(T.pos,Lbeats()-0.001); if(T.playing){stop();} dirty=true; save();};
+$('#sRhythm').onchange=e=>{st.rhythm=e.target.value; save();};
+$('#sQuant').onchange=e=>{st.quant=+e.target.value; save();};
+$('#tCount').onchange=e=>{st.countin=e.target.checked; save();};
+for(const [id,key] of [['#sBright','bright'],['#sRev','reverb'],['#sVol','volume']]){
+  $(id).addEventListener('input',e=>{st[key]=+e.target.value; applyMix();});
+  $(id).addEventListener('change',save);
+}
+
+/* ---------- guia e lições ---------- */
+function buildGuide(){
+  let h='<tr><th>Corda</th><th>Caractere</th><th>Leitura</th><th>Posição</th><th>Nota</th></tr>';
+  for(let s=0;s<3;s++) for(let p=0;p<NP;p++){const ch=STR[s].chars[p]; if(!ch) continue;
+    h+=`<tr><td class="jp">${STR[s].k}<div class="sub">${STR[s].r}</div></td><td class="k">${ch[0]}</td><td class="jp">${ch[1]}</td><td>${p===0?'solta':'+'+p}</td><td>${noteFull(s,p)}</td></tr>`;}
+  $('#gTable').innerHTML=h;
+}
+const LS={on:false,i:0,miss:0};
+function lessonRender(){
+  const l=LESSONS[+$('#lsSel').value]; const box=$('#lsChips'); box.innerHTML='';
+  l.seq.forEach(([s,p],i)=>{const ch=STR[s].chars[p]; const d=el('div','chip'+(LS.on&&i<LS.i?' done':'')+(LS.on&&i===LS.i?' cur':''));
+    d.innerHTML=`<b>${ch[0]}</b><small class="jp">${ch[1]}</small>`; box.append(d);});
+  cells.forEach(r=>r.forEach(c=>c.classList.remove('target'))); [...picks,...ppicks].forEach(k=>k.classList.remove('target'));
+  if(LS.on&&LS.i<l.seq.length){const [s,p]=l.seq[LS.i]; if(st.pick&&p===0) bothPicks(s).forEach(k=>k.classList.add('target')); else cells[s][p].classList.add('target');}
+}
+function lessonHit(s,p){
+  if(!LS.on) return; const l=LESSONS[+$('#lsSel').value], [ts,tp]=l.seq[LS.i];
+  if(s===ts&&p===tp){LS.i++; if(LS.i>=l.seq.length){LS.on=false; $('#lsMsg').textContent=LS.miss===0?'Perfeito! Sem nenhum erro. お見事 (おみごと · excelente)!':'Concluído com '+LS.miss+' toque(s) fora do lugar. もう一度 (もういちど · mais uma vez)?'; $('#lsStart').textContent='Repetir';}
+    else $('#lsMsg').textContent='Muito bem. Próxima: '+STR[l.seq[LS.i][0]].chars[l.seq[LS.i][1]][0];}
+  else{LS.miss++; $('#lsMsg').textContent='Procure o destaque dourado no braço.';}
+  lessonRender();
+}
+$('#lsStart').onclick=()=>{
+  LS.on=true; LS.i=0; LS.miss=0; $('#lsStart').textContent='Reiniciar';
+  const l=LESSONS[+$('#lsSel').value]; let extra='';
+  if(st.big&&l.seq.some(([s,p])=>p>7)){ st.big=false; applyView(); save(); extra=' Desliguei os botões grandes porque esta lição usa 九.'; }
+  $('#lsMsg').textContent='Segure a posição destacada em dourado e toque no 撥.'+extra; lessonRender();
+};
+$('#lsSel').onchange=()=>{LS.on=false; $('#lsStart').textContent='Começar'; $('#lsMsg').textContent=''; lessonRender();};
+
+/* ---------- persistência ---------- */
+const KEYS_SAVE=['bpm','bars','loop','metro','countin','rhythm','tuning','transpose','mx','my','pick','big','kanji','fix','gapN','gapF','bright','reverb','volume','quant','sel'];
+function getSave(){
+  const o={}; KEYS_SAVE.forEach(k=>o[k]=st[k]);
+  o.tracks=st.tracks.map(t=>({name:t.name,color:t.color,vol:t.vol,mute:t.mute,notes:t.notes.map(n=>({t:n.t,s:n.s,p:n.p,v:n.v,k:n.k||0}))}));
+  return o;
+}
+function save(){ try{localStorage.setItem('sanshin-studio-v1',JSON.stringify(getSave()));}catch(e){} }
+function load(d){
+  if(!d) return;
+  KEYS_SAVE.forEach(k=>{if(d[k]!==undefined) st[k]=d[k];});
+  if(Array.isArray(d.tracks)&&d.tracks.length===3) st.tracks=d.tracks.map((t,i)=>({name:t.name||('Faixa '+(i+1)),color:t.color||COLORS[i],vol:t.vol??0.9,mute:!!t.mute,notes:(t.notes||[]).filter(n=>n&&n.s>=0&&n.s<3&&n.p>=0&&n.p<NP)}));
+  st.pick=true; st.transpose=clamp(st.transpose|0,-7,7); st.sel=clamp(st.sel|0,0,2); if(!TUN[st.tuning]) st.tuning='hon';
+}
+function syncControls(){
+  $('#bpm').value=st.bpm; $('#sBars').value=st.bars; $('#sRhythm').value=st.rhythm; $('#sQuant').value=String(st.quant);
+  $('#tCount').checked=st.countin; $('#sTuning').value=st.tuning; $('#sBright').value=st.bright; $('#sRev').value=st.reverb; $('#sVol').value=st.volume;
+}
+
+function start(d){
+  let data=d&&d.st;
+  if(!data){try{data=JSON.parse(localStorage.getItem('sanshin-studio-v1')||'null');}catch(e){}}
+  buildSelects(); buildNeck(); load(data); syncControls(); buildTracks(); refreshLabels(); lessonRender(); applyView(); applyGap(); ui();
+  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({st:getSave()}));}catch(e){}
+  requestAnimationFrame(frame);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready) hot.ready(d=>start(d||{})); else start({});
+})();
+
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
