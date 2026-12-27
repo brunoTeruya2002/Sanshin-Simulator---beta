@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>三線 Studio — simulador de sanshin</title>
 <meta name="claude:search" content="Estúdio de música para celular e computador no estilo GarageBand, com um sanshin (instrumento de três cordas de Okinawa) tocável: toque nas posições do braço, grave em três faixas, use metrônomo, ritmo de fundo e lições com a notação 工工四 (kunkunshi). Visual escuro, índigo e vermelhão. Também conhecido como simulador de sanshin, shamisen de Okinawa, sanxian.">
 <link rel="manifest" href="manifest.json">
@@ -23,6 +23,14 @@
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* sem zoom de toque duplo: toques rápidos no braço e no 撥 não ampliam a página */
+html,body,*{touch-action:manipulation}
+/* na tela cheia nenhum gesto do navegador vale: nem zoom, nem rolagem */
+html.fsmode,html.fsmode body,html.fsmode *{touch-action:none!important;overscroll-behavior:none}
+/* sem seleção de texto nem menu de toque longo em nenhuma parte do app */
+html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.neck,.neckwrap,.pickpanel,.pickbtn,#instCard.fs{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif}
 body{padding:0 0 calc(24px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,select,input{font:inherit;color:inherit}
@@ -45,8 +53,6 @@ button{cursor:pointer}
 .ib:active{transform:scale(.95)}
 .ib.on{background:var(--gold);color:#201a05;border-color:var(--gold)}
 #bPlay.on{background:#3ecf8e;border-color:#3ecf8e;color:#06241a}
-#bRec{color:var(--red)}
-#bRec.on{background:var(--red);border-color:var(--red);color:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.65}}
 .lcd{margin-left:auto;display:flex;gap:8px;align-items:center;background:#090b17;border:1px solid var(--line);border-radius:12px;padding:4px 10px;min-height:42px}
 .lcd output{font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--teal);min-width:62px;text-align:center}
@@ -68,7 +74,6 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
   <div class="tp">
     <button class="ib" id="bRew" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
     <button class="ib" id="bPlay" aria-label="Tocar / pausar"><svg viewBox="0 0 24 24" id="icPlay"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-    <button class="ib" id="bRec" aria-label="Gravar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button>
     <button class="tg" id="tMetro" aria-pressed="true">Metrônomo</button>
     <button class="tg" id="tLoop" aria-pressed="true">Ciclo ↻</button>
     <div class="lcd">
@@ -169,6 +174,14 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
 #instCard.fs .neck{background:linear-gradient(180deg,rgba(43,26,18,.74),rgba(28,17,11,.64) 55%,rgba(43,26,18,.74));border-color:rgba(74,47,32,.7)}
 #instCard.fs .slabel{background:linear-gradient(90deg,rgba(13,8,7,.8),rgba(27,16,11,.7))}
 #instCard.fs .fsbar{display:flex;margin:0 0 6px}
+/* menu da tela cheia minimizado: só um botão pequeno no canto do lado dos nomes das cordas; o braço ganha a altura toda */
+#fsMin{min-width:44px}
+#instCard.fs.barmin .fsbar{position:absolute;z-index:5;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));margin:0;gap:0}
+#instCard.fs.rot.barmin .fsbar{top:8px;left:8px}
+#instCard.fs.barmin.pmx .fsbar{left:auto;right:calc(8px + env(safe-area-inset-right))}
+#instCard.fs.rot.barmin.pmx .fsbar{right:8px}
+#instCard.fs.barmin .fsbar>*:not(#fsMin){display:none}
+#instCard.fs.barmin #fsMin{height:30px;min-width:0;padding:0 10px;font-size:13px;opacity:.85;background:rgba(14,17,32,.85)}
 #instCard.fs .neck{--lc:68px;flex:1;min-height:0;border-radius:14px}
 #instCard.fs .neck.gapset{flex:none;margin:auto 0 0}
 /* tela cheia: as palhetas ficam num painel próprio, sempre da altura toda, qualquer que seja o espaço entre as cordas */
@@ -186,6 +199,7 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
 #instCard.fs .pickpanel .pickbtn i{font-size:clamp(18px,4.6vmin,30px)}
 #instCard.fs .pickpanel .pickbtn small{font-size:13px;display:block}
 #instCard.fs .pickpanel.big{--pp:156px}
+
 .slabel,.pickbtn{overflow:hidden}
 .neck.compact .slabel small,.neck.compact .pickbtn small{display:none}
 .neck.compact .slabel em{margin-top:1px}
@@ -234,7 +248,6 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
     <select id="sTuning" aria-label="Afinação"></select>
     <div class="tom" role="group" aria-label="Tom do sanshin"><button id="tomDn" aria-label="Mais grave (meio tom abaixo)">−</button><output id="tomOut"></output><button id="tomUp" aria-label="Mais agudo (meio tom acima)">+</button></div>
     <div class="tom" role="group" aria-label="Espaço entre as cordas"><button id="gapDn" aria-label="Cordas mais juntas">−</button><output id="gapOut"></output><button id="gapUp" aria-label="Cordas mais afastadas">+</button></div>
-    <button class="vbtn" id="bFix" title="Se o dedo esbarrar em outra corda, o 撥 toca a mesma coluna na corda tocada">🎯 Correção</button>
     <button class="vbtn" id="bKanji" title="Só as notas com caractere 工工四 tocam; o toque nas outras posições vai para a nota mais próxima">漢 Só kanji</button>
     <button class="vbtn" id="bBig" title="Aumenta os botões e mostra as posições só até 八">⤢ Botões grandes</button>
     <button class="vbtn" id="bFs">⛶ Tela cheia</button>
@@ -305,19 +318,18 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
 </svg>
 
   <div class="fsbar" id="fsBar">
+    <button class="vbtn" id="fsMin" aria-label="Minimizar menu">▴</button>
     <button class="vbtn" id="fsX">✕ Sair</button>
     <button class="vbtn" id="fsMx">↔ Espelhar</button>
     <button class="vbtn" id="fsMy">↕ Inverter</button>
     <button class="vbtn" id="fsRot">↻ Girar tela</button>
     <div class="tom" role="group" aria-label="Tom do sanshin"><button id="fsTomDn" aria-label="Mais grave (meio tom abaixo)">−</button><output id="fsTomOut"></output><button id="fsTomUp" aria-label="Mais agudo (meio tom acima)">+</button></div>
     <div class="tom" role="group" aria-label="Espaço entre as cordas"><button id="fsGapDn" aria-label="Cordas mais juntas">−</button><output id="fsGapOut"></output><button id="fsGapUp" aria-label="Cordas mais afastadas">+</button></div>
-    <button class="vbtn" id="fsFix">🎯 Correção</button>
     <button class="vbtn" id="fsKanji">漢 Só kanji</button>
     <button class="vbtn" id="fsBig" title="Botões grandes: posições só até 八">⤢ Grandes</button>
     <span class="sp"></span>
     <output id="fsPos">1 · 1</output>
     <button class="vbtn play" id="fsPlay">▶</button>
-    <button class="vbtn rec" id="fsRec">● Gravar</button>
   </div>
   <div class="neckwrap" id="neckWrap"><div class="neck" id="neck" role="group" aria-label="Braço do sanshin"></div><div class="pickpanel" id="pickPanel" role="group" aria-label="撥 ばち · palhetas"></div></div>
   <p class="hint">Segure uma posição com um dedo e toque em <b>撥</b> (ばち · palheta) com outro dedo para soar aquela nota. Sozinho, o 撥 soa a corda solta. Deslize por vários 撥 para fazer uma palhetada. No computador: <b>Q–P</b>, <b>A–Ç</b> e <b>Z–;</b> seguram as posições e as teclas <b>1</b>, <b>2</b> e <b>3</b> palham as cordas. <a href="#" id="kbToggle" style="color:var(--gold)">mostrar teclas</a></p>
@@ -345,7 +357,7 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
 .btn:disabled{opacity:.4}
 </style>
 <section class="card">
-  <h2>Faixas <span class="sub" style="text-transform:none;letter-spacing:0">toque no nome para escolher onde gravar</span></h2>
+  <h2>Faixas <span class="sub" style="text-transform:none;letter-spacing:0">toque no nome para escolher qual faixa editar</span></h2>
   <div id="tracks"></div>
 </section>
 
@@ -355,7 +367,6 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
   <div class="edtools">
     <button class="btn" id="bIns">✎ Inserir nota</button>
     <button class="btn" id="bDelNote" disabled>Apagar nota</button>
-    <button class="btn" id="bUndo">↶ Desfazer gravação</button>
     <button class="btn danger" id="bClear">Limpar faixa</button>
     <button class="btn" id="bDemo">Carregar exemplo</button>
   </div>
@@ -387,13 +398,9 @@ section.card>h2 .jp{font-size:15px;color:var(--ink);letter-spacing:0;text-transf
         <option value="colcheias">三板 さんば · colcheias contínuas</option>
       </select>
     </label>
-    <label class="fld">Quantização da gravação
-      <select id="sQuant"><option value="0">Desligada</option><option value="1">1/4 (semínima)</option><option value="0.5" selected>1/8 (colcheia)</option><option value="0.25">1/16 (semicolcheia)</option></select>
-    </label>
     <label class="fld">Brilho do timbre <input id="sBright" type="range" min="0" max="1" step="0.01" value="0.6"></label>
     <label class="fld">Reverberação <input id="sRev" type="range" min="0" max="1" step="0.01" value="0.25"></label>
     <label class="fld">Volume geral <input id="sVol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
-    <label class="fld">Gravação <span class="chk"><input id="tCount" type="checkbox" checked> Contagem de 4 tempos</span></label>
   </div>
 </section>
 
@@ -432,6 +439,7 @@ details summary{cursor:pointer;color:var(--gold);padding:4px 0}
 </section>
 
 <p class="sub" style="text-align:center;margin:18px 0 6px">Som sintetizado (modelo de corda dedilhada), não é uma gravação de sanshin real. Para ouvir de verdade o timbre da pele de cobra e da palheta, procure gravações de mestres okinawanos.</p>
+<p class="sub" style="text-align:center;margin:0 0 6px;opacity:.7">Versão 2026.12.27-8</p>
 </main>
 
 <script>
@@ -473,7 +481,7 @@ const LESSONS=[
 
 /* ---------- estado ---------- */
 const mkTrack=(name,color)=>({name,color,notes:[],vol:0.9,mute:false});
-const st={bpm:90,bars:4,loop:true,metro:true,countin:true,rhythm:'off',tuning:'hon',transpose:0,mx:false,my:false,pick:true,big:false,kanji:false,fix:true,gapN:3,gapF:5,
+const st={bpm:90,bars:4,loop:true,metro:true,countin:true,rhythm:'off',tuning:'hon',transpose:0,mx:true,my:false,pick:true,big:false,kanji:false,barMin:false,gapN:3,gapF:5,
   bright:0.6,reverb:0.25,volume:0.8,quant:0.5,sel:0,
   tracks:[mkTrack('Faixa 1',COLORS[0]),mkTrack('Faixa 2',COLORS[1]),mkTrack('Faixa 3',COLORS[2])]};
 const T={playing:false,rec:false,pos:0,startCtx:0,sched:0,spb:60/90,take:0,timer:null,ending:false};
@@ -644,7 +652,7 @@ function targetAt(x,y){
 function press(s,p,vel){
   initAudio(); const tr=st.tracks[st.sel];
   pluck(s,p,vel,0,tr.vol,'L'+s); flash(s,p); lastPos[s]=p;
-  recordNote(s,p,vel); lessonHit(s,p);
+  lessonHit(s,p);
 }
 function updatePick(s){ const p=held[s]==null?0:held[s]; for(const k of bothPicks(s)) k.children[1].textContent=charOf(s,p)||noteName(s,p); }
 function setHeld(s,p){
@@ -652,16 +660,7 @@ function setHeld(s,p){
   held[s]=p; heldAt[s]=p!=null?performance.now():0; if(p!=null) cells[s][p].classList.add('on'); updatePick(s); bothPicks(s).forEach(k=>k.classList.toggle('armed',p!=null));
 }
 const heldAt=[0,0,0];
-/* correção de dedo: o 撥 de uma corda sem nota pressionada usa a coluna da nota pressionada em outra corda */
-function fixedPos(s){
-  if(held[s]!=null||!st.fix) return held[s]==null?0:held[s];
-  let t=-1; for(let o=0;o<3;o++) if(o!==s&&held[o]!=null&&(t<0||heldAt[o]>heldAt[t])) t=o;
-  if(t<0) return 0;
-  let p=held[t];
-  if(st.kanji&&!STR[s].chars[p]){ let best=0,bd=99; for(let q=1;q<NP;q++) if(STR[s].chars[q]&&Math.abs(q-p)<bd){bd=Math.abs(q-p);best=q;} p=best; }
-  return p;
-}
-function doPick(s,vel){ press(s,fixedPos(s),vel); }
+function doPick(s,vel){ press(s,held[s]==null?0:held[s],vel); }
 function engage(g,vel){
   if(g.t==='k'){ g.el.classList.add('on'); doPick(g.s,vel); }
   else if(st.pick) setHeld(g.s,g.p);
@@ -710,7 +709,6 @@ const card=$('#instCard'); let fsOn=false;
 function applyView(){
   neck.classList.toggle('pick',!!st.pick); neck.classList.toggle('big',!!st.big); neck.classList.toggle('kanji',!!st.kanji);
   for(const id of ['#bKanji','#fsKanji']) $(id).classList.toggle('on',!!st.kanji);
-  for(const id of ['#bFix','#fsFix']) $(id).classList.toggle('on',!!st.fix);
   let nc=0; for(let p=0;p<NP;p++){ if(st.pick&&p===0) continue; if(st.big&&p>7) continue; nc++; }
   neck.style.setProperty('--nc',nc);
   for(const id of ['#bBig','#fsBig']) $(id).classList.toggle('on',!!st.big);
@@ -742,12 +740,14 @@ function applyGap(){
 const stepGap=d=>{ if(fsOn) st.gapF+=d; else st.gapN+=d; applyGap(); save(); };
 for(const p of ['gap','fsGap']){ $('#'+p+'Dn').onclick=()=>stepGap(-1); $('#'+p+'Up').onclick=()=>stepGap(1); }
 function enterFs(){
+  document.documentElement.classList.add('fsmode');
   if(fsOn) return; fsOn=true; card.classList.add('fs'); document.body.style.overflow='hidden'; fitRot(); window.scrollTo(0,0); setTimeout(applyGap,350);
   try{ const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
   try{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
   dirty=true;
 }
 function exitFs(){
+  document.documentElement.classList.remove('fsmode');
   if(!fsOn) return; fsOn=false; card.classList.remove('fs','rot'); document.body.style.overflow='';
   try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
   try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
@@ -757,17 +757,16 @@ document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElemen
 window.addEventListener('resize',fitRot);
 window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&fsOn) exitFs(); });
 $('#bFs').onclick=enterFs; $('#fsX').onclick=exitFs;
+function applyBar(){ card.classList.toggle('barmin',!!st.barMin); const b=$('#fsMin'); b.textContent=st.barMin?'☰':'▴'; b.setAttribute('aria-label',st.barMin?'Mostrar menu':'Minimizar menu'); setTimeout(applyGap,30); }
+$('#fsMin').onclick=()=>{ st.barMin=!st.barMin; applyBar(); save(); };
 const togMx=()=>{st.mx=!st.mx; applyView(); save();}, togMy=()=>{st.my=!st.my; applyView(); save();};
 const togKanji=()=>{st.kanji=!st.kanji; if(st.kanji) for(let s=0;s<3;s++){ if(held[s]!=null&&!STR[s].chars[held[s]]) setHeld(s,null);} applyView(); save();};
-const togFix=()=>{st.fix=!st.fix; applyView(); save();};
-$('#bFix').onclick=togFix; $('#fsFix').onclick=togFix;
 $('#bKanji').onclick=togKanji; $('#fsKanji').onclick=togKanji;
 const togBig=()=>{st.big=!st.big; for(let s=0;s<3;s++){ if(held[s]!=null&&held[s]>7) setHeld(s,null);} applyView(); save();};
 $('#bBig').onclick=togBig; $('#fsBig').onclick=togBig;
 $('#bMx').onclick=togMx; $('#fsMx').onclick=togMx; $('#bMy').onclick=togMy; $('#fsMy').onclick=togMy;
 $('#fsRot').onclick=()=>{ card.classList.toggle('rot'); $('#fsRot').classList.toggle('on',card.classList.contains('rot')); };
 $('#fsPlay').onclick=()=>togglePlay();
-$('#fsRec').onclick=()=>$('#bRec').click();
 
 /* ---------- transporte ---------- */
 const Lbeats=()=>st.bars*4;
@@ -817,14 +816,6 @@ function tick(){
   T.sched=until;
   if(!st.loop&&until>=L&&!T.ending){T.ending=true; setTimeout(()=>{if(T.playing){stop(); T.pos=0; dirty=true;}},Math.max(0,(T.startCtx+L*spb-ctx.currentTime)*1000)+250);}
 }
-function recordNote(s,p,v){
-  if(!T.playing||!T.rec) return;
-  const abs=(ctx.currentTime-T.startCtx)/T.spb; if(abs<0) return;
-  const L=Lbeats(); if(!st.loop&&abs>=L) return;
-  let t=mod(abs,L); if(st.quant>0) t=Math.round(t/st.quant)*st.quant; if(t>=L) t-=L;
-  const tr=st.tracks[st.sel]; tr.notes.push({t,s,p,v:+v.toFixed(2),k:T.take,_c:Math.floor(abs/L)});
-  dirty=true;
-}
 function setBpm(v){
   v=clamp(Math.round(+v)||90,40,220);
   if(T.playing){const now=ctx.currentTime, abs=(now-T.startCtx)/T.spb; T.spb=60/v; T.startCtx=now-abs*T.spb;}
@@ -838,18 +829,12 @@ function seek(pos){
 function ui(){
   $('#bPlay').classList.toggle('on',T.playing);
   $('#icPlay').innerHTML=T.playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';
-  $('#bRec').classList.toggle('on',T.rec);
   $('#fsPlay').classList.toggle('on',T.playing); $('#fsPlay').textContent=T.playing?'⏸':'▶';
-  $('#fsRec').classList.toggle('on',T.rec);
   $('#tMetro').classList.toggle('on',st.metro); $('#tLoop').classList.toggle('on',st.loop);
   $('#tMetro').setAttribute('aria-pressed',st.metro); $('#tLoop').setAttribute('aria-pressed',st.loop);
   dirty=true;
 }
 $('#bPlay').onclick=togglePlay;
-$('#bRec').onclick=()=>{
-  if(T.rec){T.rec=false; ui(); return;}
-  if(T.playing){T.rec=true; T.take++; ui();} else play(true);
-};
 $('#bRew').onclick=()=>{const was=T.playing,rec=T.rec; if(was) stop(); T.pos=0; dirty=true; if(was) play(rec);};
 $('#tMetro').onclick=()=>{st.metro=!st.metro; ui(); save();};
 $('#tLoop').onclick=()=>{st.loop=!st.loop; ui(); save();};
@@ -935,7 +920,6 @@ edCv.addEventListener('click',e=>{
 });
 $('#bIns').onclick=e=>{editInsert=!editInsert; e.target.classList.toggle('on',editInsert);};
 $('#bDelNote').onclick=()=>{const tr=st.tracks[st.sel]; if(selNote){tr.notes=tr.notes.filter(n=>n!==selNote); selNote=null; $('#bDelNote').disabled=true; dirty=true; save();}};
-$('#bUndo').onclick=()=>{const tr=st.tracks[st.sel]; const mk=Math.max(0,...tr.notes.map(n=>n.k||0)); if(mk>0) tr.notes=tr.notes.filter(n=>n.k!==mk); else tr.notes.pop(); selNote=null; dirty=true; save();};
 $('#bClear').onclick=()=>{ if(!confirmClear()) return; st.tracks[st.sel].notes=[]; selNote=null; dirty=true; save(); };
 let clearArm=0;
 function confirmClear(){ const b=$('#bClear'); if(Date.now()-clearArm<2500){b.textContent='Limpar faixa'; clearArm=0; return true;} clearArm=Date.now(); b.textContent='Toque de novo para limpar'; setTimeout(()=>{if(clearArm&&Date.now()-clearArm>=2400) {b.textContent='Limpar faixa'; clearArm=0;}},2600); return false; }
@@ -967,8 +951,6 @@ const setTr=v=>{st.transpose=clamp(v,TR_MIN,TR_MAX); cache.clear(); refreshLabel
 for(const p of ['tr','tom','fsTom']){ $('#'+p+'Dn').onclick=()=>setTr(st.transpose-1); $('#'+p+'Up').onclick=()=>setTr(st.transpose+1); }
 $('#sBars').onchange=e=>{st.bars=+e.target.value; T.pos=Math.min(T.pos,Lbeats()-0.001); if(T.playing){stop();} dirty=true; save();};
 $('#sRhythm').onchange=e=>{st.rhythm=e.target.value; save();};
-$('#sQuant').onchange=e=>{st.quant=+e.target.value; save();};
-$('#tCount').onchange=e=>{st.countin=e.target.checked; save();};
 for(const [id,key] of [['#sBright','bright'],['#sRev','reverb'],['#sVol','volume']]){
   $(id).addEventListener('input',e=>{st[key]=+e.target.value; applyMix();});
   $(id).addEventListener('change',save);
@@ -1005,7 +987,7 @@ $('#lsStart').onclick=()=>{
 $('#lsSel').onchange=()=>{LS.on=false; $('#lsStart').textContent='Começar'; $('#lsMsg').textContent=''; lessonRender();};
 
 /* ---------- persistência ---------- */
-const KEYS_SAVE=['bpm','bars','loop','metro','countin','rhythm','tuning','transpose','mx','my','pick','big','kanji','fix','gapN','gapF','bright','reverb','volume','quant','sel'];
+const KEYS_SAVE=['bpm','bars','loop','metro','countin','rhythm','tuning','transpose','my','pick','big','kanji','barMin','gapN','gapF','bright','reverb','volume','quant','sel'];
 function getSave(){
   const o={}; KEYS_SAVE.forEach(k=>o[k]=st[k]);
   o.tracks=st.tracks.map(t=>({name:t.name,color:t.color,vol:t.vol,mute:t.mute,notes:t.notes.map(n=>({t:n.t,s:n.s,p:n.p,v:n.v,k:n.k||0}))}));
@@ -1019,14 +1001,14 @@ function load(d){
   st.pick=true; st.transpose=clamp(st.transpose|0,-7,7); st.sel=clamp(st.sel|0,0,2); if(!TUN[st.tuning]) st.tuning='hon';
 }
 function syncControls(){
-  $('#bpm').value=st.bpm; $('#sBars').value=st.bars; $('#sRhythm').value=st.rhythm; $('#sQuant').value=String(st.quant);
-  $('#tCount').checked=st.countin; $('#sTuning').value=st.tuning; $('#sBright').value=st.bright; $('#sRev').value=st.reverb; $('#sVol').value=st.volume;
+  $('#bpm').value=st.bpm; $('#sBars').value=st.bars; $('#sRhythm').value=st.rhythm;
+  $('#sTuning').value=st.tuning; $('#sBright').value=st.bright; $('#sRev').value=st.reverb; $('#sVol').value=st.volume;
 }
 
 function start(d){
   let data=d&&d.st;
   if(!data){try{data=JSON.parse(localStorage.getItem('sanshin-studio-v1')||'null');}catch(e){}}
-  buildSelects(); buildNeck(); load(data); syncControls(); buildTracks(); refreshLabels(); lessonRender(); applyView(); applyGap(); ui();
+  buildSelects(); buildNeck(); load(data); syncControls(); buildTracks(); refreshLabels(); lessonRender(); applyView(); applyGap(); ui(); applyBar(); enterFs();
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({st:getSave()}));}catch(e){}
   requestAnimationFrame(frame);
 }
@@ -1035,6 +1017,28 @@ if(hot&&hot.ready) hot.ready(d=>start(d||{})); else start({});
 })();
 
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+let lastTouchStart=0;
+document.addEventListener('touchstart',e=>{
+  const now=Date.now(), t=e.target;
+  if((now-lastTouchStart<400||e.touches.length>1)&&e.cancelable&&!(t.closest&&t.closest('input,textarea,select,button,a,label,summary,[role=button]'))) e.preventDefault();
+  lastTouchStart=now;
+},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+/* iPhone: o Safari pode ignorar o bloqueio de zoom. Um segundo toque rápido não deixa ampliar,
+   e o clique é refeito à mão para que botões tocados rápido continuem respondendo. */
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now(), quick=now-lastTouchEnd<400; lastTouchEnd=now;
+  if(!quick||!e.cancelable||editable(e.target)) return;
+  e.preventDefault();
+  const b=e.target.closest&&e.target.closest('button,a,label,summary,[role=button]');
+  if(b&&!b.closest('#neck,#pickPanel')&&!b.disabled) b.click();
+},{passive:false});
+const editable=t=>t&&t.closest&&t.closest('input,textarea,select');
+document.addEventListener('selectstart',e=>{if(!editable(e.target))e.preventDefault();});
+document.addEventListener('contextmenu',e=>{if(!editable(e.target))e.preventDefault();});
 </script>
 </body>
 </html>
